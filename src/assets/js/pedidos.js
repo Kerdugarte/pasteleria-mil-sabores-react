@@ -1,12 +1,4 @@
-export function obtenerPedidos() {
-    try {
-        const guardados = JSON.parse(localStorage.getItem("pedidos") || "[]");
-        return Array.isArray(guardados) ? guardados : [];
-    } catch {
-        return [];
-    }
-}
-
-export function guardarPedidos(pedidos) {
-    localStorage.setItem("pedidos", JSON.stringify(pedidos));
-}
+import api from "../../api";
+export async function obtenerPedidos() { return (await api.get("/pedidos")).data; }
+export async function obtenerPedido(id) { return (await api.get(`/pedidos/${id}`)).data; }
+export async function cambiarEstadoPedido(id, estado) { return (await api.put(`/pedidos/${id}/estado`, { estado })).data; }

@@ -1,9 +1,12 @@
-import { beforeEach, describe, test, expect } from "vitest";
+import { beforeEach, describe, test, expect, vi } from "vitest";
 import { render, screen, fireEvent } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import Carrito from "../pages/Carrito";
 
-//TEST 7 :)
+vi.mock("../assets/js/Datos", () => ({
+    productosDelCatalogo: () => [],
+    obtenerProductos: vi.fn().mockResolvedValue([])
+}));
 
 
 describe("Carrito", () => {

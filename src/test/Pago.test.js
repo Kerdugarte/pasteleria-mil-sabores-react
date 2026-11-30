@@ -1,71 +1,25 @@
-import { beforeEach, describe, test, expect } from "vitest";
-import { realizarPagoSimulado } from "../assets/js/pago";
-
-//TEST 8 :)
-
-describe("Compra simulada", () => {
-    const entrega = {
-        nombre: "Ana",
-        telefono: "912345678",
-        tipo: "retiro",
-        direccion: "",
-        comuna: "",
-        codigo: "",
-    };
-
+import { beforeEach, describe, test, expect, vi } from "vitest";
+import api from "../api";
+import { confirmarCompra } from "../assets/js/pago";
+vi.mock("../api", () => ({ default: { post: vi.fn() } }));
+vi.mock("../assets/js/Datos", () => ({ productosDelCatalogo: () => [] }));
+describe("Confirmación de compra", () => {
+    const entrega = { nombre: "Ana", telefono: "912345678", tipo: "retiro", direccion: "", comuna: "", codigo: "", metodoPago: "efectivo" };
     beforeEach(() => {
-        localStorage.clear();
-
-        const producto = {
-            id: 1,
-            nombre: "Torta de chocolate",
-            precio: 10000,
-            stock: 5,
-        };
-
-        localStorage.setItem(
-            "usuarioActivo",
-            JSON.stringify({
-                nombre: "Ana",
-                email: "ana@gmail.com",
-                rol: "cliente",
-            })
-        );
-
-        localStorage.setItem("productos", JSON.stringify([producto]));
-
-        localStorage.setItem(
-            "carrito",
-            JSON.stringify([{ ...producto, cantidad: 1 }])
-        );
+        vi.clearAllMocks(); localStorage.clear();
+        localStorage.setItem("carrito", JSON.stringify([{ id: 1, nombre: "Torta", precio: 10000, stock: 5, cantidad: 1 }]));
     });
-
-    test("guarda el pedido y descuenta stock con pago correcto", () => {
-        const pedido = realizarPagoSimulado(
-            "intento-1", "correcto", entrega
-        );
-
-        const pedidos = JSON.parse(localStorage.getItem("pedidos"));
-        const productos = JSON.parse(localStorage.getItem("productos"));
-
-        expect(pedido.pago).toBe("pagado");
-        expect(pedidos).toHaveLength(1);
-        expect(pedidos[0].id).toBe("intento-1");
-        expect(productos[0].stock).toBe(4);
+    test("envía solo productos y cantidades y vacía el carrito al confirmar", async () => {
+        api.post.mockResolvedValueOnce({ data: { id: 8, total: 9000 } });
+        const pedido = await confirmarCompra("intento-1", entrega);
+        expect(api.post).toHaveBeenCalledWith("/pedidos", { intento: "intento-1", productos: [{ id: 1, cantidad: 1 }], entrega });
+        expect(pedido.total).toBe(9000);
         expect(localStorage.getItem("carrito")).toBeNull();
     });
-
-    test("conserva el carrito y el stock cuando el pago falla", () => {
-        const carritoAntes = localStorage.getItem("carrito");
-        const productosAntes = localStorage.getItem("productos");
-
-        const resultado = realizarPagoSimulado(
-            "intento-2", "error", entrega
-        );
-
-        expect(resultado).toBeNull();
-        expect(localStorage.getItem("pedidos")).toBeNull();
-        expect(localStorage.getItem("carrito")).toBe(carritoAntes);
-        expect(localStorage.getItem("productos")).toBe(productosAntes);
+    test("conserva el carrito cuando el servidor rechaza la compra", async () => {
+        const anterior = localStorage.getItem("carrito");
+        api.post.mockRejectedValueOnce(new Error("Stock insuficiente"));
+        await expect(confirmarCompra("intento-2", entrega)).rejects.toThrow("Stock insuficiente");
+        expect(localStorage.getItem("carrito")).toBe(anterior);
     });
 });

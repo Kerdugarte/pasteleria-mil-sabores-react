@@ -1,15 +1,48 @@
+import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
-import { obtenerUsuarios } from "../../assets/js/usuarios";
+import { obtenerUsuarios, eliminarUsuario as borrarUsuario, obtenerSesion } from "../../assets/js/usuarios";
 
 function UsuariosAdmin() {
-    const usuarios = obtenerUsuarios().filter((usuario) => usuario.rol === "admin");
+    const [usuarios, setUsuarios] = useState([]);
+    const [errorCarga, setErrorCarga] = useState("");
+    useEffect(() => {
+        let activo = true;
+        async function cargar() {
+            try {
+                const datos = await obtenerUsuarios(); if (activo) setUsuarios(datos.filter((usuario) => usuario.rol !== "cliente"));
+            } catch (error) { if (activo) setErrorCarga(error.message); }
+        }
+        cargar();
+        return () => { activo = false; };
+    }, []);
+
+    const [mensaje, setMensaje] = useState("");
+    const sesion = obtenerSesion();
+    async function eliminarUsuario(email) {
+        if (email === sesion?.email) {
+            setMensaje("No puedes eliminar la cuenta con la que iniciaste sesión.");
+            return;
+        }
+        if (!window.confirm("¿Eliminar este administrador?")) return;
+        try {
+            await borrarUsuario(usuarios.find((usuario) => usuario.email === email).id);
+            const actualizados = await obtenerUsuarios();
+            setUsuarios(actualizados.filter((usuario) => usuario.rol !== "cliente"));
+            setMensaje("Administrador eliminado.");
+        } catch (error) {
+            setMensaje(error.message);
+        }
+    }
     return (
+        <>
+        {errorCarga && <p className="alert alert-danger" role="alert">{errorCarga}</p>}
         <section>
             <header className="encabezado-admin">
-                <h1 className="letra-titulos">Administradores</h1>
-                <p className="texto-general">Consulta los administradores de la pastelería.</p>
+                <h1 className="letra-titulos">Usuarios internos</h1>
+                <p className="texto-general">Administra las cuentas de administradores y vendedores.</p>
             </header>
-            <Link to="/admin/usuarios/nuevo" className="boton-admin mb-4">+ Nuevo administrador</Link>
+            <Link to="/admin/usuarios/nuevo" className="boton-admin mb-4">+ Nuevo usuario</Link>
+            <p role="status">{mensaje}</p>
             <div className="table-responsive tabla-admin">
                 <table className="table align-middle">
                     <thead><tr><th>Nombre</th><th>Correo electrónico</th><th>Rol</th><th>Acciones</th></tr></thead>
@@ -17,10 +50,11 @@ function UsuariosAdmin() {
                         {usuarios.map((usuario) => (
                             <tr key={usuario.email}>
                                 <td>{usuario.nombre}</td><td>{usuario.email}</td>
-                                <td>Administrador</td>
+                                <td>{usuario.rol === "admin" ? "Administrador" : "Vendedor"}</td>
                                 <td>
                                     <div className="d-flex flex-wrap gap-2">
-                                        <button type="button" className="boton-admin" disabled>Eliminar</button>
+                                        <Link to={usuario.email === sesion?.email ? "/admin/perfil" : `/admin/usuarios/${encodeURIComponent(usuario.email)}/editar`} className="boton-admin">Editar</Link>
+                                        <button type="button" className="boton-admin" onClick={() => eliminarUsuario(usuario.email)}>Eliminar</button>
                                     </div>
                                 </td>
                             </tr>
@@ -29,6 +63,7 @@ function UsuariosAdmin() {
                 </table>
             </div>
         </section>
+        </>
     );
 }
 

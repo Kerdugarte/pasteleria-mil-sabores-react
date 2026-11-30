@@ -1,0 +1,46 @@
+import { beforeEach, describe, expect, test, vi } from "vitest";
+import api from "../api";
+import { obtenerProductos, guardarProducto, eliminarProducto } from "../assets/js/Datos";
+import { agregarProducto, obtenerCarrito } from "../assets/js/carrito";
+import { obtenerUsuarios, guardarUsuario, eliminarUsuario, guardarPerfil } from "../assets/js/usuarios";
+import { guardarSesion, obtenerSesion } from "../assets/js/sesion";
+vi.mock("../api", () => ({ default: { get: vi.fn(), post: vi.fn(), put: vi.fn(), delete: vi.fn() } }));
+describe("Servicios del catálogo y usuarios", () => {
+    beforeEach(() => { localStorage.clear(); vi.clearAllMocks(); });
+    test("relaciona la categoría de MySQL y evita agregar más unidades que el stock", async () => {
+        const producto = { id: 8, nombre: "Torta", precio: 1000, stock: 2, categoria: { id: 3, valor: "tortas" } };
+        api.get.mockResolvedValueOnce({ data: [producto] });
+        const lista = await obtenerProductos();
+        expect(lista[0]).toMatchObject({ categoriaId: 3, categoria: "tortas" });
+        agregarProducto(8, 1); agregarProducto(8, 1);
+        expect(obtenerCarrito()[0].cantidad).toBe(2);
+        expect(() => agregarProducto(8, 1)).toThrow("La cantidad supera el stock disponible.");
+        expect(() => agregarProducto(8, 0)).toThrow();
+        expect(() => agregarProducto(99, 1)).toThrow("Este producto no tiene stock disponible.");
+        api.post.mockResolvedValueOnce({ data: producto });
+        await guardarProducto({ ...lista[0], precio: 2000 });
+        expect(api.post).toHaveBeenCalledWith("/productos", expect.objectContaining({ categoria: { id: 3 } }));
+        api.put.mockResolvedValueOnce({ data: producto });
+        await guardarProducto(lista[0], 8);
+        expect(api.put).toHaveBeenCalledWith("/productos/8", expect.objectContaining({ categoria: { id: 3 } }));
+        await eliminarProducto(8); expect(api.delete).toHaveBeenCalledWith("/productos/8");
+    });
+    test("consulta y guarda usuarios en la API sin almacenar sus contraseñas en el navegador", async () => {
+        const usuario = { id: 1, nombre: "Ana", email: "ana@example.com", rol: "ADMIN" };
+        guardarSesion(usuario, "token-prueba", 3600);
+        api.get.mockResolvedValueOnce({ data: [usuario] });
+        expect((await obtenerUsuarios())[0].rol).toBe("admin");
+        api.post.mockResolvedValueOnce({ data: usuario });
+        await guardarUsuario({ ...usuario, rol: "admin", password: "prueba123" });
+        expect(api.post).toHaveBeenCalledWith("/usuarios", expect.objectContaining({ rol: "ADMIN" }));
+        api.put.mockResolvedValueOnce({ data: usuario });
+        await guardarUsuario({ ...usuario, rol: "admin" }, 1);
+        expect(api.put).toHaveBeenCalledWith("/usuarios/1", expect.objectContaining({ rol: "ADMIN" }));
+        api.put.mockResolvedValueOnce({ data: { ...usuario, nombre: "Ana Pérez" } });
+        await guardarPerfil("Ana Pérez");
+        expect(obtenerSesion().nombre).toBe("Ana Pérez");
+        expect(localStorage.getItem("token")).toBe("token-prueba");
+        expect(localStorage.getItem("usuarioActivo")).not.toContain("password");
+        await eliminarUsuario(1); expect(api.delete).toHaveBeenCalledWith("/usuarios/1");
+    });
+});

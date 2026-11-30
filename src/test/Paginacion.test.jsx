@@ -3,7 +3,6 @@ import { render, screen, fireEvent } from "@testing-library/react";
 import Paginacion from "../components/Paginacion";
 
 
-// TESTE 5 :)
 
 
 describe("Paginación", () => {

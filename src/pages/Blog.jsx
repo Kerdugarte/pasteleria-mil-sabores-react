@@ -11,6 +11,7 @@ const publicaciones = [
         categoria: "Consejos",
         descripcion:
             "Descubre algunos consejos para preparar tortas suaves, esponjosas y deliciosas.",
+        contenido: "Pesa los ingredientes antes de comenzar y utiliza huevos y mantequilla a temperatura ambiente. Precalienta el horno y prepara el molde. Mezcla la harina suavemente para no perder el aire del batido. Evita abrir el horno durante los primeros minutos y comprueba la cocción con un palillo. Deja enfriar la torta antes de rellenarla para que la crema mantenga su textura.",
         imagen: "/img/torta.jpg"
     },
     {
@@ -20,6 +21,7 @@ const publicaciones = [
         categoria: "Vida saludable",
         descripcion:
             "Conoce alternativas para disfrutar de deliciosos postres sin azúcar añadida.",
+        contenido: "Preparar un postre sin azúcar añadida comienza por elegir ingredientes adecuados y revisar sus etiquetas. Puedes aprovechar el sabor de la fruta, la vainilla y la canela. Si utilizas un endulzante, sigue las indicaciones del fabricante: no todos reemplazan al azúcar en la misma proporción ni se comportan igual al hornear. Sin azúcar añadida no significa que el postre no contenga carbohidratos o azúcares propios de los ingredientes.",
         imagen: "/img/sin-azucar.jpg"
     },
     {
@@ -29,6 +31,7 @@ const publicaciones = [
         categoria: "Repostería",
         descripcion:
             "Aprende ideas sencillas para decorar cupcakes y sorprender en tus celebraciones.",
+        contenido: "Espera a que los cupcakes estén completamente fríos antes de decorarlos. Llena una manga hasta la mitad para manejarla con comodidad y practica sobre un plato. Con una boquilla de estrella puedes formar rosetones desde el centro hacia afuera. Termina con fruta o pequeñas decoraciones y conserva los cupcakes refrigerados si llevan una crema que lo requiere.",
         imagen: "/img/cupcakes.jpg"
     },
     {
@@ -38,6 +41,7 @@ const publicaciones = [
         categoria: "Nueva sucursal",
         descripcion:
             "Estamos preparando una nueva sucursal para estar más cerca de ti y compartir nuestros dulces favoritos.",
+        contenido: "Estamos preparando una nueva sucursal de Mil Sabores. Queremos ofrecer un espacio acogedor para disfrutar de nuestras tortas y postres. Compartiremos por este medio la dirección, los horarios y la fecha de apertura cuando estén confirmados. Mientras tanto, puedes consultar nuestros productos y novedades en la tienda.",
         imagen: "/img/pasteleria2.png",
     }
 ];

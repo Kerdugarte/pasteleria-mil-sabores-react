@@ -1,15 +1,18 @@
-import { beforeEach, describe, test, expect } from "vitest";
+import { beforeEach, describe, test, expect, vi } from "vitest";
 import { render, screen, fireEvent } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import Login from "../pages/Login";
 
 
-// TEST 4  :)
+import { registrarUsuario } from "../services/authService";
+vi.mock("../services/authService", () => ({ iniciarSesion: vi.fn(), registrarUsuario: vi.fn() }));
+
 
 
 describe("Registro de clientes", () => {
     beforeEach(() => {
         localStorage.clear();
+        vi.clearAllMocks();
     });
 
     test("muestra un error si hay campos vacíos", () => {
@@ -30,7 +33,8 @@ describe("Registro de clientes", () => {
         expect(localStorage.getItem("usuarios")).toBeNull();
     });
 
-    test("crea una cuenta con datos válidos", () => {
+    test("crea una cuenta con datos válidos", async () => {
+        registrarUsuario.mockResolvedValueOnce({ id: 2 });
         render(
             <MemoryRouter>
                 <Login />
@@ -62,17 +66,12 @@ describe("Registro de clientes", () => {
         );
 
         expect(
-            screen.getByText("Cuenta creada correctamente. Ya puedes ingresar.")
+            await screen.findByText("Cuenta creada correctamente. Ya puedes ingresar.")
         ).toBeInTheDocument();
 
-        const usuarios = JSON.parse(localStorage.getItem("usuarios"));
-
-        expect(usuarios).toContainEqual(
-            expect.objectContaining({
-                nombre: "Ana Pérez",
-                email: "ana@gmail.com",
-                rol: "cliente",
-            })
-        );
+        expect(registrarUsuario).toHaveBeenCalledWith({
+            nombre: "Ana Pérez", email: "ana@gmail.com", password: "1234", fechaNacimiento: "2000-05-15"
+        });
+        expect(localStorage.getItem("usuarios")).toBeNull();
     });
 });

@@ -1,10 +1,26 @@
+import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import { obtenerProductos } from "../assets/js/Datos";
 
 function StockCritico() {
-    const criticos = obtenerProductos().filter((item) => item.stock <= 5).sort((a, b) => a.stock - b.stock);
+    const [productos, setProductos] = useState([]);
+    const criticos = productos.filter((item) => item.stock <= 5).sort((a, b) => a.stock - b.stock);
+    const [errorCarga, setErrorCarga] = useState("");
+    useEffect(() => {
+        let activo = true;
+        async function cargar() {
+            try {
+                const datos = await obtenerProductos(); if (activo) setProductos(datos);
+            } catch (error) { if (activo) setErrorCarga(error.message); }
+        }
+        cargar();
+        return () => { activo = false; };
+    }, []);
+
 
     return (
+        <>
+        {errorCarga && <p className="alert alert-danger" role="alert">{errorCarga}</p>}
         <section id="stock-critico" className="stock-critico-admin mt-4 mb-4" aria-label="Productos con stock crítico">
             <div className="encabezado-stock-admin">
                 <h2 className="h4 mb-0">Productos con stock crítico</h2>
@@ -26,6 +42,7 @@ function StockCritico() {
                 </table>
             </div>
         </section>
+        </>
     );
 }
 

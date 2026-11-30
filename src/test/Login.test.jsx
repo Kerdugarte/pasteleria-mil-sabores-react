@@ -1,17 +1,21 @@
-import { describe, test, expect } from "vitest";
-import { render, screen, fireEvent } from "@testing-library/react";
+import { describe, test, expect, vi, beforeEach } from "vitest";
+import { render, screen, fireEvent, waitFor } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import Login from "../pages/Login";
 
 
-// TEST 3       :)
+import { iniciarSesion } from "../services/authService";
+vi.mock("../services/authService", () => ({ iniciarSesion: vi.fn(), registrarUsuario: vi.fn() }));
+beforeEach(() => { localStorage.clear(); vi.clearAllMocks(); });
+
 
 
 describe('Inicio de sesion', () => {
 
-    test('muestra u error con credenciales incorretas', () => {
+    test('muestra u error con credenciales incorretas', async () => {
         localStorage.clear(); // limpiar 
 
+        iniciarSesion.mockRejectedValueOnce({ response: { status: 401 } });
         render(
             <MemoryRouter>
                 <Login /> //renderiso
@@ -35,16 +39,20 @@ describe('Inicio de sesion', () => {
 
         fireEvent.click(botonEnPantalla);
 
-        expect(screen.getByText("Correo o contraseña incorrectos.")
+        expect(await screen.findByText("Correo o contraseña incorrectos.")
         ).toBeInTheDocument();
 
 
     })
 
 
-    test('guarda la sesión con credenciales correctas"', () => {
+    test('guarda la sesión con credenciales correctas"', async () => {
         localStorage.clear(); // limpiar 
 
+        iniciarSesion.mockResolvedValueOnce({
+            token: "token-de-prueba", expiraEn: 3600,
+            usuario: { id: 1, nombre: "Kerly", email: "kerly@gmail.com", rol: "CLIENTE" }
+        });
         render(
             <MemoryRouter>
                 <Login /> //renderiso
@@ -70,6 +78,8 @@ describe('Inicio de sesion', () => {
 
 
 
+        await waitFor(() => expect(localStorage.getItem("token")).toBe("token-de-prueba"));
+        expect(iniciarSesion).toHaveBeenCalledWith("kerly@gmail.com", "1234");
         const usuario = JSON.parse(localStorage.getItem("usuarioActivo"));
 
         expect(usuario.email).toBe("kerly@gmail.com");

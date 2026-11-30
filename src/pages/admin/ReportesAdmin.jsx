@@ -1,9 +1,21 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { obtenerPedidos } from "../../assets/js/pedidos";
 function ReportesAdmin() {
     const [desde, setDesde] = useState("");
     const [hasta, setHasta] = useState("");
-    const pedidos = obtenerPedidos();
+    const [pedidos, setPedidos] = useState([]);
+    const [errorCarga, setErrorCarga] = useState("");
+    useEffect(() => {
+        let activo = true;
+        async function cargar() {
+            try {
+                const datos = await obtenerPedidos(); if (activo) setPedidos(datos);
+            } catch (error) { if (activo) setErrorCarga(error.message); }
+        }
+        cargar();
+        return () => { activo = false; };
+    }, []);
+
 
     const pedidosFiltrados = pedidos.filter((pedido) => {
         return (!desde || pedido.fechaRegistro >= desde) &&
@@ -45,10 +57,12 @@ function ReportesAdmin() {
     }
 
     return (
+        <>
+        {errorCarga && <p className="alert alert-danger" role="alert">{errorCarga}</p>}
         <section>
             <header className="encabezado-admin">
                 <h1 className="letra-titulos">Ventas y pedidos</h1>
-                <p>Resumen de los pedidos y las ventas simuladas de la pastelería.</p>
+                <p>Resumen de los pedidos y las ventas registradas de la pastelería.</p>
             </header>
 
             <div className="row g-3 mb-4 filtro-fechas-admin">
@@ -133,7 +147,7 @@ function ReportesAdmin() {
                                 <td>{pedido.fecha}</td>
                                 <td>${pedido.total.toLocaleString("es-CL")}</td>
                                 <td>{pedido.estado === "preparacion" ? "En preparación" : pedido.estado}</td>
-                                <td>{pedido.pago === "pagado" ? "Correcto" : "Sin confirmar"}</td>
+                                <td>{pedido.pago === "pagado" ? "Pagado" : pedido.pago === "cancelado" ? "Cancelado" : "Pago al recibir"}</td>
                             </tr>
                         ))}
                         {pedidosFiltrados.length === 0 && (
@@ -143,6 +157,7 @@ function ReportesAdmin() {
                 </table>
             </div>
         </section>
+        </>
     );
 }
 

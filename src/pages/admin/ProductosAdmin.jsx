@@ -1,15 +1,43 @@
-import { useState } from "react";
-import { obtenerProductos } from "../../assets/js/Datos";
+import { obtenerSesion } from "../../assets/js/usuarios";
+import { useState, useEffect } from "react";
+import { obtenerProductos, eliminarProducto as borrarProducto } from "../../assets/js/Datos";
 import { Link } from "react-router-dom";
 import StockCritico from "../../components/StockCritico";
 import TarjetaProducto from "../../components/TarjetaProducto";
 import FiltroProductos from "../../components/FiltroProductos";
 import Paginacion from "../../components/Paginacion";
 function ProductosAdmin() {
-    const productos = obtenerProductos();
+    const soloLectura = obtenerSesion()?.rol === "vendedor";
+    const [productos, setProductos] = useState([]);
+    const [errorCarga, setErrorCarga] = useState("");
+    useEffect(() => {
+        let activo = true;
+        async function cargar() {
+            try {
+                const datos = await obtenerProductos(); if (activo) setProductos(datos);
+            } catch (error) { if (activo) setErrorCarga(error.message); }
+        }
+        cargar();
+        return () => { activo = false; };
+    }, []);
+
+    const [mensaje, setMensaje] = useState("");
     const [busqueda, setBusqueda] = useState("");
     const [categoriaActual, setCategoriaActual] = useState("");
     const [paginaActual, setPaginaActual] = useState(1);
+
+    async function eliminarProducto(id) {
+        if (!window.confirm("¿Eliminar este producto del catálogo? Las compras anteriores conservarán su detalle.")) return;
+        try {
+            await borrarProducto(id);
+            const actualizados = await obtenerProductos();
+            setProductos(actualizados);
+            setPaginaActual(1);
+            setMensaje("Producto eliminado.");
+        } catch (error) {
+            setMensaje(error.message);
+        }
+    }
 
     const productosPorPagina = 6;
 
@@ -47,18 +75,21 @@ function ProductosAdmin() {
     );
 
     return (
+        <>
+        {errorCarga && <p className="alert alert-danger" role="alert">{errorCarga}</p>}
         <section className="catalogo-admin">
             <header className="encabezado-admin">
                 <h1 className="letra-titulos">
-                    Administrar productos
+                    {soloLectura ? "Productos" : "Administrar productos"}
                 </h1>
 
                 <p className="texto-general">
-                    Consulta el catálogo y navega a los formularios de diseño.
+                    {soloLectura ? "Consulta los productos y sus detalles." : "Crea, edita y elimina productos del catálogo."}
                 </p>
             </header>
 
-            <StockCritico />
+            <p role="status">{mensaje}</p>
+            {!soloLectura && <StockCritico key={JSON.stringify(productos)} />}
 
             <div className="row g-3 align-items-center mb-4">
                 <div className="col-12 col-lg-5">
@@ -87,12 +118,12 @@ function ProductosAdmin() {
                 </div>
 
                 <div className="col-12 col-lg-3">
-                    <Link
+                    {!soloLectura && <Link
                         to="/admin/productos/nuevo"
                         className="boton-admin w-100"
                     >
                         + Nuevo producto
-                    </Link>
+                    </Link>}
                 </div>
             </div>
 
@@ -106,6 +137,8 @@ function ProductosAdmin() {
                         <TarjetaProducto
                             producto={item}
                             esAdmin={true}
+                            soloLectura={soloLectura}
+                            alEliminar={eliminarProducto}
                         />
                     </div>
                 ))}
@@ -125,6 +158,7 @@ function ProductosAdmin() {
                 />
             )}
         </section>
+        </>
     );
 }
 

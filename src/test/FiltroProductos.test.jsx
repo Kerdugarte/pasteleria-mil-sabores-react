@@ -3,14 +3,16 @@ import { render, screen, fireEvent } from "@testing-library/react";
 import FiltroProductos from "../components/FiltroProductos";
 
 
-//TEST 6 :)
+vi.mock("../assets/js/categorias", () => ({
+    obtenerCategorias: vi.fn().mockResolvedValue([{ id: 1, nombre: "Tortas cuadradas", valor: "tortas-cuadradas" }])
+}));
 
 describe("Filtro de categorias", () => {
     beforeEach(() => {
         localStorage.clear();
     });
 
-    test("selecciona una categoria", () => {
+    test("selecciona una categoria", async () => {
         const cambiarCategoria = vi.fn();
 
         render(
@@ -25,7 +27,7 @@ describe("Filtro de categorias", () => {
         );
 
         fireEvent.click(
-            screen.getByRole("button", { name: "Tortas cuadradas" })
+            await screen.findByRole("button", { name: "Tortas cuadradas" })
         );
 
         expect(cambiarCategoria).toHaveBeenCalledWith("tortas-cuadradas");

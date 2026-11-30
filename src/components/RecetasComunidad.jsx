@@ -1,14 +1,20 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
+import { obtenerRecetas, publicarReceta as enviarReceta } from "../assets/js/comunidad";
 function RecetasComunidad() {
-    const recetas = [
-        {
-            id: 1,
-            autor: "Equipo Mil Sabores",
-            titulo: "Crema chantilly firme",
-            dificultad: "Fácil",
-            contenido: "Enfría la crema y el recipiente antes de batir. Comienza a velocidad media y detente cuando la crema forme picos firmes para evitar que se corte."
+    const [recetas, setRecetas] = useState([]);
+    const [errorCarga, setErrorCarga] = useState("");
+    useEffect(() => {
+        let activo = true;
+        async function cargar() {
+            try {
+                const datos = await obtenerRecetas(); if (activo) setRecetas(datos);
+            } catch (error) { if (activo) setErrorCarga(error.message); }
         }
-    ];
+        cargar();
+        return () => { activo = false; };
+    }, []);
+
+    const [mensaje, setMensaje] = useState("");
     const [formulario, setFormulario] = useState({ autor: "", titulo: "", dificultad: "Fácil", contenido: "" });
 
     function cambiarCampo(evento) {
@@ -16,16 +22,33 @@ function RecetasComunidad() {
         setFormulario({ ...formulario, [name]: value });
     }
 
-    function evitarEnvio(evento) {
+    async function publicarReceta(evento) {
         evento.preventDefault();
+        const autor = formulario.autor.trim();
+        const titulo = formulario.titulo.trim();
+        const contenido = formulario.contenido.trim();
+        if (!autor || !titulo || !contenido) {
+            setMensaje("Completa los campos sin dejar solo espacios.");
+            return;
+        }
+        try {
+            await enviarReceta({ autor, titulo, contenido, dificultad: formulario.dificultad });
+            setRecetas(await obtenerRecetas());
+            setFormulario({ autor: "", titulo: "", dificultad: "Fácil", contenido: "" });
+            setMensaje("¡Gracias! Tu receta se agregó a la comunidad.");
+        } catch {
+            setMensaje("No se pudo guardar la receta. Inténtalo nuevamente.");
+        }
     }
 
     return (
+        <>
+        {errorCarga && <p className="alert alert-danger" role="alert">{errorCarga}</p>}
         <section className="blog-comunidad mt-5" aria-labelledby="titulo-comunidad">
             <h2 id="titulo-comunidad" className="letra-titulos">Recetas de nuestra comunidad</h2>
             <div className="row g-4">
                 <div className="col-12 col-lg-6">
-                    <form className="blog-formulario texto-general" onSubmit={evitarEnvio}>
+                    <form className="blog-formulario texto-general" onSubmit={publicarReceta}>
                         <h3 className="texto-general">Comparte tu receta o consejo</h3>
                         <label htmlFor="receta-autor">Tu nombre</label>
                         <input id="receta-autor" name="autor" value={formulario.autor} onChange={cambiarCampo} required maxLength={80} />
@@ -39,8 +62,8 @@ function RecetasComunidad() {
                         </select>
                         <label htmlFor="receta-contenido">Preparación o consejo</label>
                         <textarea id="receta-contenido" name="contenido" value={formulario.contenido} onChange={cambiarCampo} rows={5} required maxLength={3000} />
-                        <p>Formulario de diseño para esta etapa.</p>
-                        <button type="submit" className="blog-boton" disabled>Publicar receta</button>
+                        <p role="status">{mensaje}</p>
+                        <button type="submit" className="blog-boton">Publicar receta</button>
                     </form>
                 </div>
                 <div className="col-12 col-lg-6">
@@ -57,6 +80,7 @@ function RecetasComunidad() {
                 </div>
             </div>
         </section>
+        </>
     );
 }
 

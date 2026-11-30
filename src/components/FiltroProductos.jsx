@@ -1,7 +1,20 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { obtenerCategorias } from "../assets/js/categorias";
 function FiltroProductos({ categoriaActual, cambiarCategoria }) {
-    const categorias = [{ valor: "", nombre: "Todos los productos" }, ...obtenerCategorias()];
+    const [lista, setCategorias] = useState([]);
+    const categorias = [{ valor: "", nombre: "Todos los productos" }, ...lista];
+    const [errorCarga, setErrorCarga] = useState("");
+    useEffect(() => {
+        let activo = true;
+        async function cargar() {
+            try {
+                const datos = await obtenerCategorias(); if (activo) setCategorias(datos);
+            } catch (error) { if (activo) setErrorCarga(error.message); }
+        }
+        cargar();
+        return () => { activo = false; };
+    }, []);
+
     const [abierto, setAbierto] = useState(false);
 
     function seleccionarCategoria(valor) {
@@ -25,6 +38,8 @@ function FiltroProductos({ categoriaActual, cambiarCategoria }) {
     }
 
     return (
+        <>
+        {errorCarga && <p className="alert alert-danger" role="alert">{errorCarga}</p>}
         <div
             className="filtro-desplegable"
             onBlur={cerrarAlSalir}
@@ -63,6 +78,7 @@ function FiltroProductos({ categoriaActual, cambiarCategoria }) {
                 </div>
             )}
         </div>
+        </>
     );
 }
 

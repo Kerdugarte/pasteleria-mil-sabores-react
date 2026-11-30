@@ -1,6 +1,6 @@
 import { NavLink } from "react-router-dom";
 
-function MenuAdmin({ alCerrarSesion }) {
+function MenuAdmin({ alCerrarSesion, soloLectura = false }) {
     return (
         <aside className="menu-admin">
             <NavLink to="/admin" className="logo-admin">
@@ -10,52 +10,21 @@ function MenuAdmin({ alCerrarSesion }) {
                 />
             </NavLink>
 
-            <p className="menu-admin-titulo">Administración</p>
+            <p className="menu-admin-titulo">{soloLectura ? "Vendedor" : "Administración"}</p>
 
-            <nav aria-label="Menú del administrador">
+            <nav aria-label={soloLectura ? "Menú del vendedor" : "Menú del administrador"}>
                 <ul className="menu-admin-enlaces">
-                    <li>
-                        <NavLink to="/admin" end>
-                            Inicio
-                        </NavLink>
-                    </li>
-
-                    <li>
-                        <NavLink to="/admin/pedidos">
-                            Pedidos
-                        </NavLink>
-                    </li>
-
-                    <li>
-                        <NavLink to="/admin/productos">
-                            Productos
-                        </NavLink>
-                    </li>
-
-                    <li>
-                        <NavLink to="/admin/categorias">
-                            Categorias
-                        </NavLink>
-                    </li>
-
-                    <li>
-                        <NavLink to="/admin/usuarios">
-                            Usuarios
-                        </NavLink>
-                    </li>
-
-                    <li><NavLink to="/admin/historial">Historial de compras</NavLink></li>
-                    <li>
-                        <NavLink to="/admin/reportes">
-                            Reportes
-                        </NavLink>
-                    </li>
-
-                    <li>
-                        <NavLink to="/admin/perfil">
-                            Mi perfil
-                        </NavLink>
-                    </li>
+                    {!soloLectura && <li><NavLink to="/admin" end>Inicio</NavLink></li>}
+                    <li><NavLink to="/admin/productos">Productos</NavLink></li>
+                    <li><NavLink to="/admin/pedidos">Pedidos</NavLink></li>
+                    {!soloLectura && <>
+                        <li><NavLink to="/admin/categorias">Categorías</NavLink></li>
+                        <li><NavLink to="/admin/usuarios">Usuarios</NavLink></li>
+                        <li><NavLink to="/admin/mensajes">Consultas de contacto</NavLink></li>
+                        <li><NavLink to="/admin/historial">Historial de compras</NavLink></li>
+                        <li><NavLink to="/admin/reportes">Reportes</NavLink></li>
+                        <li><NavLink to="/admin/perfil">Mi perfil</NavLink></li>
+                    </>}
                 </ul>
             </nav>
 

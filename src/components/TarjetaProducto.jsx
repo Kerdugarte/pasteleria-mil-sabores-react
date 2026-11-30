@@ -2,7 +2,7 @@ import { useRef, useState } from "react";
 import { agregarProducto, obtenerCarrito } from "../assets/js/carrito";
 import { Link } from "react-router-dom";
 import CantidadProducto from "./CantidadProducto";
-function TarjetaProducto({ producto, esAdmin = false, esDetalle = false }) {
+function TarjetaProducto({ producto, esAdmin = false, esDetalle = false, soloLectura = false, alEliminar }) {
     const ventana = useRef(null);
     const confirmacion = useRef(null);
     const [cantidadAgregada, setCantidadAgregada] = useState(0);
@@ -30,7 +30,7 @@ function TarjetaProducto({ producto, esAdmin = false, esDetalle = false }) {
         setErrorCantidad("");
 
         try {
-            agregarProducto(producto.id, cantidad);
+            agregarProducto(producto.id, cantidad, producto);
             setCantidadAgregada(cantidad);
             setCantidad(1);
 
@@ -94,7 +94,7 @@ function TarjetaProducto({ producto, esAdmin = false, esDetalle = false }) {
                 {esDetalle && errorCantidad && <p role="alert">{errorCantidad}</p>}
 
                 <div className="acciones-producto">
-                    {esAdmin ? (
+                    {esAdmin && soloLectura ? (<Link to={esDetalle ? "/admin/productos" : `/admin/productos/${producto.id}`} className="boton-detalle">{esDetalle ? "Volver a productos" : "Ver detalle"}</Link>) : esAdmin ? (
                         <>
                             <Link
                                 to={`/admin/productos/${producto.id}/editar`}
@@ -103,7 +103,7 @@ function TarjetaProducto({ producto, esAdmin = false, esDetalle = false }) {
                                 Editar
                             </Link>
 
-                            <button type="button" className="boton-agregar" disabled>
+                            <button type="button" className="boton-agregar" onClick={() => alEliminar(producto.id)}>
                                 Eliminar
                             </button>
                         </>

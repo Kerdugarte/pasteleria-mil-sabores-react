@@ -1,13 +1,26 @@
+import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import { obtenerProductos } from "../assets/js/Datos";
 
 function Categorias() {
-    const productos = obtenerProductos();
-    const destacados = [15, 5, 7, 8, 14, 6]
-        .map((id) => productos.find((item) => item.id === id))
-        .filter((item) => item !== undefined);
+    const [productos, setProductos] = useState([]);
+    const [errorCarga, setErrorCarga] = useState("");
+    useEffect(() => {
+        let activo = true;
+        async function cargar() {
+            try {
+                const datos = await obtenerProductos(); if (activo) setProductos(datos);
+            } catch (error) { if (activo) setErrorCarga(error.message); }
+        }
+        cargar();
+        return () => { activo = false; };
+    }, []);
+
+    const destacados = productos.slice(0, 6);
 
     return (
+        <>
+        {errorCarga && <p className="alert alert-danger" role="alert">{errorCarga}</p>}
         <section className="categorias">
             <h2 className="letra-titulos">Productos destacados</h2>
             <div className="container">
@@ -28,6 +41,7 @@ function Categorias() {
                 </div>
             </div>
         </section>
+        </>
     );
 }
 

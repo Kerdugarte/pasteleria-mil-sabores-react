@@ -1,9 +1,10 @@
-import { beforeEach, describe, test, expect } from "vitest";
+import { beforeEach, describe, test, expect, vi } from "vitest";
 import { render, screen, fireEvent } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import HistorialCompras from "../components/HistorialCompras";
 
-// TEST 9: historial consultado desde administración.
+import { obtenerPedidos } from "../assets/js/pedidos";
+vi.mock("../assets/js/pedidos", () => ({ obtenerPedidos: vi.fn() }));
 describe("Historial de compras del administrador", () => {
     beforeEach(() => {
         localStorage.clear();
@@ -12,11 +13,7 @@ describe("Historial de compras del administrador", () => {
             email: "admin@milsabores.cl",
             rol: "admin",
         }));
-        localStorage.setItem("usuarios", JSON.stringify([
-            { nombre: "Ana", email: "ana@gmail.com", rol: "cliente" },
-            { nombre: "Pedro", email: "pedro@gmail.com", rol: "cliente" },
-        ]));
-        localStorage.setItem("pedidos", JSON.stringify([
+        obtenerPedidos.mockResolvedValue([
             {
                 id: "pedido-1",
                 numero: "PED-ANA",
@@ -35,10 +32,10 @@ describe("Historial de compras del administrador", () => {
                 estado: "pendiente",
                 pago: "pagado",
             },
-        ]));
+        ]);
     });
 
-    test("permite seleccionar un cliente y acceder a su boleta administrativa", () => {
+    test("permite seleccionar un cliente y acceder a su boleta administrativa", async () => {
         render(
             <MemoryRouter initialEntries={["/admin/historial"]}>
                 <HistorialCompras esAdmin />
@@ -47,10 +44,12 @@ describe("Historial de compras del administrador", () => {
 
         expect(screen.getByText("Selecciona un cliente para ver sus compras.")).toBeInTheDocument();
 
+        await screen.findByRole("option", { name: "ana@gmail.com" });
         fireEvent.change(screen.getByLabelText("Cliente"), {
             target: { value: "ana@gmail.com" },
         });
 
+        await screen.findByText("PED-ANA");
         expect(screen.getByLabelText("Cliente")).toHaveValue("ana@gmail.com");
         expect(screen.getByText("PED-ANA")).toBeInTheDocument();
         expect(screen.queryByText("PED-PEDRO")).not.toBeInTheDocument();
@@ -58,13 +57,14 @@ describe("Historial de compras del administrador", () => {
             .toHaveAttribute("href", "/admin/pedidos/pedido-1/boleta");
     });
 
-    test("lee el cliente de la URL y actualiza las compras al cambiar la selección", () => {
+    test("lee el cliente de la URL y actualiza las compras al cambiar la selección", async () => {
         render(
             <MemoryRouter initialEntries={["/admin/historial?cliente=ana%40gmail.com"]}>
                 <HistorialCompras esAdmin />
             </MemoryRouter>
         );
 
+        await screen.findByText("PED-ANA");
         expect(screen.getByLabelText("Cliente")).toHaveValue("ana@gmail.com");
         expect(screen.getByText("PED-ANA")).toBeInTheDocument();
 

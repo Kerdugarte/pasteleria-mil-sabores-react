@@ -9,6 +9,10 @@ import DetalleProducto from "./pages/DetalleProducto";
 import Contacto from "./pages/Contacto";
 import Login from "./pages/Login";
 import MiCuenta from "./pages/MiCuenta";
+import MisDatos from "./pages/MisDatos";
+import MisDirecciones from "./pages/MisDirecciones";
+import MisMetodosPago from "./pages/MisMetodosPago";
+import MisPedidos from "./pages/MisPedidos";
 import Carrito from "./pages/Carrito";
 import Pago from "./pages/Pago";
 import PagoCorrecto from "./pages/PagoCorrecto";
@@ -24,6 +28,7 @@ import Blog from "./pages/Blog";
 import PedidosAdmin from "./pages/admin/PedidosAdmin";
 import ReportesAdmin from "./pages/admin/ReportesAdmin";
 import PerfilAdmin from "./pages/admin/PerfilAdmin";
+import MensajesAdmin from "./pages/admin/MensajesAdmin";
 import BoletaAdmin from "./pages/admin/BoletaAdmin";
 
 
@@ -37,7 +42,12 @@ function App() {
         <Route path="/productos/:id" element={<DetalleProducto />} />
         <Route path="/contacto" element={<Contacto />} />
         <Route path="/login" element={<Login />} />
-        <Route path="/mi-cuenta" element={<MiCuenta />} />
+        <Route path="/mi-cuenta" element={<MiCuenta />}>
+          <Route index element={<MisDatos />} />
+          <Route path="direcciones" element={<MisDirecciones />} />
+          <Route path="metodos-pago" element={<MisMetodosPago />} />
+          <Route path="pedidos" element={<MisPedidos />} />
+        </Route>
         <Route path="/carrito" element={<Carrito />} />
         <Route path="/pago" element={<Pago />} />
         <Route path="/pago/correcto/:id" element={<PagoCorrecto />} />
@@ -54,13 +64,17 @@ function App() {
       <Route path="/admin" element={<LayoutAdmin />}>
         <Route index element={<PanelAdmin />} />
         <Route path="productos" element={<ProductosAdmin />} />
+        <Route path="productos/:id" element={<DetalleProducto />} />
         <Route path="productos/nuevo" element={<NuevoProducto />} />
         <Route path="productos/:id/editar" element={<NuevoProducto />} />
         <Route path="usuarios" element={<UsuariosAdmin />} />
         <Route path="usuarios/nuevo" element={<NuevoUsuario />} />
+        <Route path="usuarios/:email/editar" element={<NuevoUsuario />} />
+        <Route path="mensajes" element={<MensajesAdmin />} />
         <Route path="historial" element={<HistorialCompras esAdmin />} />
         <Route path="categorias" element={<CategoriasAdmin />} />
         <Route path="categorias/nueva" element={<NuevaCategoria />} />
+        <Route path="categorias/:id/editar" element={<NuevaCategoria />} />
         <Route path="pedidos" element={<PedidosAdmin />} />
         <Route path="pedidos/:id/boleta" element={<BoletaAdmin />} />
         <Route path="reportes" element={<ReportesAdmin />} />

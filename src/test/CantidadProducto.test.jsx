@@ -2,7 +2,6 @@ import { describe, expect, test, vi } from "vitest";
 import { render, screen, fireEvent } from "@testing-library/react";
 import CantidadProducto from "../components/CantidadProducto";
 
-/// TEST 2  :) 
 
 describe('Aumenta la cantidad', () => {
 

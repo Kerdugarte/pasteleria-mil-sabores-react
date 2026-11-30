@@ -1,17 +1,16 @@
-import { beforeEach, describe, test, expect } from "vitest";
+import { beforeEach, describe, test, expect, vi } from "vitest";
 import { render, screen, fireEvent, within } from "@testing-library/react";
 import ReportesAdmin from "../pages/admin/ReportesAdmin";
 
 
-//TEST 10 :)
+import { obtenerPedidos } from "../assets/js/pedidos";
+vi.mock("../assets/js/pedidos", () => ({ obtenerPedidos: vi.fn() }));
 
 describe("Reportes", () => {
     beforeEach(() => {
         localStorage.clear();
 
-        localStorage.setItem(
-            "pedidos",
-            JSON.stringify([
+        obtenerPedidos.mockResolvedValue([
                 {
                     id: "1",
                     numero: "PED-ANTERIOR",
@@ -54,13 +53,13 @@ describe("Reportes", () => {
                         { id: 4, nombre: "Producto cancelado", precio: 1000, cantidad: 50 },
                     ],
                 },
-            ])
-        );
+            ]);
     });
 
-    test("filtra las ventas por fecha sin sumar pedidos cancelados", () => {
+    test("filtra las ventas por fecha sin sumar pedidos cancelados", async () => {
         render(<ReportesAdmin />);
 
+        await screen.findByText("PED-ACTUAL");
         fireEvent.change(screen.getByLabelText("Desde"), {
             target: { value: "2026-10-25" },
         });
@@ -81,9 +80,10 @@ describe("Reportes", () => {
         ).toBeInTheDocument();
     });
 
-    test("agrupa los productos, suma sus unidades e importes y los ordena por ventas", () => {
+    test("agrupa los productos, suma sus unidades e importes y los ordena por ventas", async () => {
         render(<ReportesAdmin />);
 
+        await screen.findByText("Galletas");
         const tabla = screen.getByRole("table", { name: "Productos más vendidos" });
         const filas = within(tabla).getAllByRole("row").slice(1);
         const datos = filas.map((fila) =>

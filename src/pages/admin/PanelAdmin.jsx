@@ -1,3 +1,4 @@
+import { useState, useEffect } from "react";
 import StockCritico from "../../components/StockCritico";
 import { Link } from "react-router-dom";
 import { obtenerPedidos } from "../../assets/js/pedidos";
@@ -6,16 +7,22 @@ import { obtenerCategorias } from "../../assets/js/categorias";
 import { obtenerUsuarios, obtenerSesion } from "../../assets/js/usuarios";
 
 function PanelAdmin() {
-    const producto = obtenerProductos();
-    const categorias = obtenerCategorias();
-    const usuarios = obtenerUsuarios();
+    const [producto, setProductos] = useState([]);
+    const [categorias, setCategorias] = useState([]);
+    const [usuarios, setUsuarios] = useState([]);
+    const [pedidos, setPedidos] = useState([]);
+    const [error, setError] = useState("");
     const usuario = obtenerSesion();
-    const pedidosNuevos = obtenerPedidos().filter(
-        (pedido) => pedido.estado === "pendiente"
-    );
-    const administradores = usuarios.filter(
-        (item) => item.rol === "admin"
-    );
+    useEffect(() => {
+        let activo = true;
+        Promise.all([obtenerProductos(), obtenerCategorias(), obtenerUsuarios(), obtenerPedidos()]).then(([productos, categorias, usuarios, pedidos]) => {
+            if (!activo) return;
+            setProductos(productos); setCategorias(categorias); setUsuarios(usuarios); setPedidos(pedidos);
+        }).catch((error) => { if (activo) setError(error.message); });
+        return () => { activo = false; };
+    }, []);
+    const pedidosNuevos = pedidos.filter((pedido) => pedido.estado === "pendiente");
+    const administradores = usuarios.filter((item) => item.rol === "admin");
 
     const resumen = [
         { nombre: "Productos", cantidad: producto.length, ruta: "/admin/productos" },
@@ -26,6 +33,7 @@ function PanelAdmin() {
 
     return (
         <section className="inicio-admin">
+            {error && <p role="alert">{error}</p>}
             <header className="bienvenida-inicio-admin">
                 <div className="row g-0 align-items-center">
                     <div className="col-12 col-lg-6">

@@ -1,6 +1,8 @@
 import { useState } from "react";
 import { useNavigate, useLocation, Navigate } from "react-router-dom";
-import { buscarUsuario, guardarSesion, obtenerSesion, obtenerUsuarios, guardarUsuarios } from "../assets/js/usuarios";
+import { guardarSesion, obtenerSesion } from "../assets/js/usuarios";
+import { iniciarSesion as autenticar, registrarUsuario } from "../services/authService";
+
 function Login() {
     const [formulario, setFormulario] = useState({
         email: "",
@@ -8,6 +10,8 @@ function Login() {
     });
 
     const [registro, setRegistro] = useState({ nombre: "", email: "", fechaNacimiento: "", password: "" });
+    const [enviando, setEnviando] = useState(false);
+    const [registrando, setRegistrando] = useState(false);
     const [error, setError] = useState("");
     const [errorRegistro, setErrorRegistro] = useState("");
     const [mensajeRegistro, setMensajeRegistro] = useState("");
@@ -33,37 +37,32 @@ function Login() {
         setError("");
     }
 
-    function iniciarSesion(event) {
+    async function iniciarSesion(event) {
         event.preventDefault();
-
+        if (enviando) return;
         if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formulario.email.trim()) || !formulario.password.trim()) {
             setError("Ingresa un correo válido y tu contraseña.");
             return;
         }
-
-        const usuario = buscarUsuario(
-            formulario.email,
-            formulario.password.trim()
-        );
-
-        if (!usuario) {
-            setError("Correo o contraseña incorrectos.");
-            return;
-        }
-
+        setEnviando(true);
+        setError("");
         try {
-            guardarSesion(usuario);
-            const destino = usuario.rol === "admin" ? "/admin" : destinoCliente;
+            const datos = await autenticar(formulario.email.trim(), formulario.password);
+            guardarSesion(datos.usuario, datos.token, datos.expiraEn);
+            const destino = datos.usuario.rol === "ADMIN" ? "/admin" : datos.usuario.rol === "VENDEDOR" ? "/admin/productos" : destinoCliente;
             navigate(destino, { replace: true });
-        } catch {
-            setError(
-                "No se pudo guardar la sesión en este navegador."
-            );
+        } catch (error) {
+            setError(error.response?.status === 401
+                ? "Correo o contraseña incorrectos."
+                : "No se pudo iniciar sesión. Revisa que el backend esté encendido.");
+        } finally {
+            setEnviando(false);
         }
     }
 
-    function registrarCliente(evento) {
+    async function registrarCliente(evento) {
         evento.preventDefault();
+        if (registrando) return;
         setErrorRegistro("");
         setMensajeRegistro("");
         const nombre = registro.nombre.trim();
@@ -80,19 +79,19 @@ function Login() {
             setErrorRegistro("Ingresa un email válido.");
             return;
         }
-        const usuarios = obtenerUsuarios();
-        if (usuarios.some((usuario) => usuario.email.toLowerCase() === email)) {
-            setErrorRegistro("Este correo ya está registrado. Puedes iniciar sesión.");
-            return;
-        }
+        setRegistrando(true);
         try {
-            guardarUsuarios([...usuarios, { nombre, email, fechaNacimiento: fecha, password, rol: "cliente" }]);
+            await registrarUsuario({ nombre, email, password: registro.password, fechaNacimiento: fecha });
             setFormulario({ email, password: "" });
             setError("");
             setRegistro({ nombre: "", email: "", fechaNacimiento: "", password: "" });
             setMensajeRegistro("Cuenta creada correctamente. Ya puedes ingresar.");
-        } catch {
-            setErrorRegistro("No se pudo guardar la cuenta. Inténtalo nuevamente.");
+        } catch (error) {
+            setErrorRegistro(error.response?.status === 409
+                ? "Este correo ya está registrado. Puedes iniciar sesión."
+                : "No se pudo guardar la cuenta. Revisa los datos y la conexión con el backend.");
+        } finally {
+            setRegistrando(false);
         }
     }
 
@@ -102,6 +101,7 @@ function Login() {
         return <Navigate to="/admin" replace />;
     }
 
+    if (usuarioActivo?.rol === "vendedor") return <Navigate to="/admin/productos" replace />;
     if (usuarioActivo?.rol === "cliente") {
         return <Navigate to={destinoCliente} replace />;
     }
@@ -179,8 +179,9 @@ function Login() {
                             <button
                                 type="submit"
                                 className="boton-acceso w-100"
+                                disabled={enviando}
                             >
-                                Ingresar
+                                {enviando ? "Ingresando..." : "Ingresar"}
                             </button>
 
                         </form>
@@ -213,7 +214,7 @@ function Login() {
                             </div>
                             {errorRegistro && <p className="alert alert-danger" role="alert">{errorRegistro}</p>}
                             {mensajeRegistro && <p className="alert alert-success" role="status">{mensajeRegistro}</p>}
-                            <button type="submit" className="boton-acceso w-100">Registrarme</button>
+                            <button type="submit" className="boton-acceso w-100" disabled={registrando}>{registrando ? "Registrando..." : "Registrarme"}</button>
                         </form>
                     </section>
                 </div>

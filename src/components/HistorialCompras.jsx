@@ -1,18 +1,31 @@
+import { useState, useEffect } from "react";
 import { useSearchParams, Link } from "react-router-dom";
 import { obtenerPedidos } from "../assets/js/pedidos";
-import { obtenerSesion, obtenerUsuarios } from "../assets/js/usuarios";
+import { obtenerSesion } from "../assets/js/usuarios";
 
 function HistorialCompras({ esAdmin = false }) {
     
     const [parametros, setParametros] = useSearchParams();
     const usuario = obtenerSesion();
-    const pedidos = obtenerPedidos();
-    const clientes = obtenerUsuarios().filter((item) => item.rol === "cliente").map((item) => item.email);
+    const [pedidos, setPedidos] = useState([]);
+    const [errorCarga, setErrorCarga] = useState("");
+    useEffect(() => {
+        let activo = true;
+        async function cargar() {
+            try {
+                const datos = await obtenerPedidos(); if (activo) setPedidos(datos);
+            } catch (error) { if (activo) setErrorCarga(error.message); }
+        }
+        cargar();
+        return () => { activo = false; };
+    }, []);
+
+    const clientes = [];
     pedidos.forEach((pedido) => {
         if (pedido.email && !clientes.includes(pedido.email)) clientes.push(pedido.email);
     });
     const email = esAdmin ? parametros.get("cliente") || "" : usuario?.email;
-    const compras = pedidos.filter((pedido) => pedido.email === email && pedido.pago === "pagado");
+    const compras = pedidos.filter((pedido) => pedido.email === email);
     const estados = { pendiente: "Pendiente", preparacion: "En preparación", listo: "Listo", entregado: "Entregado", cancelado: "Cancelado" };
 
     function cambiarCliente(evento) {
@@ -20,6 +33,8 @@ function HistorialCompras({ esAdmin = false }) {
     }
 
     return (
+        <>
+        {errorCarga && <p className="alert alert-danger" role="alert">{errorCarga}</p>}
         <section className="mt-4" aria-label="Historial de compras">
             <h2 className="letra-titulos mb-4">Historial de compras</h2>
             {esAdmin && (
@@ -48,6 +63,7 @@ function HistorialCompras({ esAdmin = false }) {
                 </table>
             </div>
         </section>
+        </>
     );
 }
 

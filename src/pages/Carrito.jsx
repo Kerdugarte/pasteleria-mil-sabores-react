@@ -1,8 +1,21 @@
-import { useState } from "react";
+import { obtenerProductos } from "../assets/js/Datos";
+import { useState, useEffect } from "react";
 import { obtenerCarrito, guardarCarrito } from "../assets/js/carrito";
 import { Link } from "react-router-dom";
 function Carrito() {
     const [carrito, setCarrito] = useState(obtenerCarrito);
+    const [errorCarga, setErrorCarga] = useState("");
+    useEffect(() => {
+        let activo = true;
+        async function cargar() {
+            try {
+                await obtenerProductos(); if (activo) setCarrito(obtenerCarrito());
+            } catch (error) { if (activo) setErrorCarga(error.message); }
+        }
+        cargar();
+        return () => { activo = false; };
+    }, []);
+
     const [mensaje, setMensaje] = useState("");
 
     function actualizarCarrito(actualizado) {
@@ -38,6 +51,8 @@ function Carrito() {
     const total = carrito.reduce((suma, item) => suma + item.precio * item.cantidad, 0);
 
     return (
+        <>
+        {errorCarga && <p className="alert alert-danger" role="alert">{errorCarga}</p>}
         <main className="container py-5 pagina-carrito">
             <header className="encabezado-carrito-cliente">
                 <h1 className="letra-titulos">Mi carrito</h1>
@@ -105,6 +120,7 @@ function Carrito() {
                 </div>
             )}
         </main>
+        </>
     );
 }
 

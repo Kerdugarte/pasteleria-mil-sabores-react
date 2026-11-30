@@ -1,4 +1,6 @@
+import { useState } from "react";
 function TarjetaBlog({ publicacion }) {
+    const [abierta, setAbierta] = useState(false);
     return (
         <div className="col-12 col-md-6 col-lg-4">
             <article className="blog-tarjeta">
@@ -17,12 +19,15 @@ function TarjetaBlog({ publicacion }) {
 
                     <p>{publicacion.descripcion}</p>
 
+                    {abierta && <p id={`publicacion-${publicacion.id}`} className="blog-preparacion">{publicacion.contenido}</p>}
                     <button
                         type="button"
                         className="blog-boton"
-                        disabled
+                        aria-expanded={abierta}
+                        aria-controls={`publicacion-${publicacion.id}`}
+                        onClick={() => setAbierta(!abierta)}
                     >
-                        Leer más
+                        {abierta ? "Leer menos" : "Leer más"}
                     </button>
                 </div>
             </article>

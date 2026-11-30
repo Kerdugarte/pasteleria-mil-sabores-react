@@ -1,32 +1,35 @@
-import { useState } from "react";
-import { obtenerPedidos, guardarPedidos } from "../../assets/js/pedidos";
+import { obtenerSesion } from "../../assets/js/usuarios";
+import { useState, useEffect } from "react";
+import { obtenerPedidos, cambiarEstadoPedido } from "../../assets/js/pedidos";
 import { Link } from "react-router-dom";
 function PedidosAdmin() {
-    const [pedidos, setPedidos] = useState(obtenerPedidos);
+    const soloLectura = obtenerSesion()?.rol === "vendedor";
+    const [pedidos, setPedidos] = useState([]);
+    const [errorCarga, setErrorCarga] = useState("");
+    useEffect(() => {
+        let activo = true;
+        async function cargar() {
+            try {
+                const datos = await obtenerPedidos(); if (activo) setPedidos(datos);
+            } catch (error) { if (activo) setErrorCarga(error.message); }
+        }
+        cargar();
+        return () => { activo = false; };
+    }, []);
+
     const [error, setError] = useState("");
 
-    function cambiarEstado(id, nuevoEstado) {
-        const pedidosActualizados = pedidos.map((pedido) => {
-            if (pedido.id === id) {
-                return {
-                    ...pedido,
-                    estado: nuevoEstado,
-                };
-            }
-
-            return pedido;
-        });
-
+    async function cambiarEstado(id, nuevoEstado) {
         try {
-            guardarPedidos(pedidosActualizados);
-            setPedidos(pedidosActualizados);
+            await cambiarEstadoPedido(id, nuevoEstado);
+            setPedidos(await obtenerPedidos());
             setError("");
-        } catch {
-            setError("No se pudo guardar el cambio de estado. Inténtalo nuevamente.");
-        }
+        } catch (error) { setError(error.message); }
     }
 
     return (
+        <>
+        {errorCarga && <p className="alert alert-danger" role="alert">{errorCarga}</p>}
         <section>
             <header className="encabezado-admin">
                 <h1 className="letra-titulos">
@@ -34,7 +37,7 @@ function PedidosAdmin() {
                 </h1>
 
                 <p className="texto-general">
-                    Consulta los pedidos y actualiza su estado.
+                    {soloLectura ? "Consulta los pedidos y sus boletas." : "Consulta los pedidos y actualiza su estado."}
                 </p>
             </header>
 
@@ -75,6 +78,7 @@ function PedidosAdmin() {
                                     <select
                                         id={`estado-${pedido.id}`}
                                         className="form-select"
+                                        disabled={soloLectura || ["cancelado", "entregado"].includes(pedido.estado)}
                                         value={pedido.estado}
                                         onChange={(event) =>
                                             cambiarEstado(
@@ -109,6 +113,7 @@ function PedidosAdmin() {
                 </table>
             </div>
         </section>
+        </>
     );
 }
 

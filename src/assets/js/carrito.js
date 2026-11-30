@@ -1,8 +1,8 @@
-import { obtenerProductos } from "./Datos.js";
+import { productosDelCatalogo } from "./Datos.js";
 
 export function obtenerCarrito() {
     try {
-        const producto = obtenerProductos();
+        const producto = productosDelCatalogo();
         const guardado = JSON.parse(localStorage.getItem("carrito") || "[]");
 
         if (!Array.isArray(guardado)) {
@@ -10,7 +10,7 @@ export function obtenerCarrito() {
         }
 
         return guardado.map((item) => {
-            const actual = producto.find((articulo) => articulo.id === item?.id);
+            const actual = producto.find((articulo) => articulo.id === item?.id) || item;
             const cantidad = Number(item?.cantidad);
 
             if (!actual || actual.stock <= 0 || !Number.isInteger(cantidad) || cantidad < 1) {
@@ -28,11 +28,11 @@ export function guardarCarrito(carrito) {
     localStorage.setItem("carrito", JSON.stringify(carrito));
 }
 
-export function agregarProducto(id, cantidad = 1) {
+export function agregarProducto(id, cantidad = 1, producto) {
     if (!Number.isInteger(cantidad) || cantidad < 1) {
         throw new Error("Selecciona una cantidad entera mayor que cero.");
     }
-    const articulo = obtenerProductos().find((item) => item.id === id);
+    const articulo = producto || productosDelCatalogo().find((item) => item.id === id);
 
     if (!articulo || articulo.stock <= 0) {
         throw new Error("Este producto no tiene stock disponible.");

@@ -1,22 +1,22 @@
+import { useState, useEffect } from "react";
 import { Link, Navigate, useParams } from "react-router-dom";
 import { obtenerSesion } from "../assets/js/usuarios";
-import { obtenerPedidos } from "../assets/js/pedidos";
+import { obtenerPedido } from "../assets/js/pedidos";
 
 function PagoCorrecto() {
     const { id } = useParams();
     const usuario = obtenerSesion();
 
-    if (!usuario) {
-        return <Navigate to="/login" replace />;
-    }
-
-    const pedido = obtenerPedidos().find(
-        (item) => item.id === id && item.email === usuario.email && item.pago === "pagado"
-    );
-
-    if (!pedido) {
-        return <Navigate to="/carrito" replace />;
-    }
+    const [pedido, setPedido] = useState(null);
+    const [mensaje, setMensaje] = useState("Cargando pedido...");
+    useEffect(() => {
+        let activo = true;
+        obtenerPedido(id).then((datos) => { if (activo) setPedido(datos); })
+            .catch((error) => { if (activo) setMensaje(error.message); });
+        return () => { activo = false; };
+    }, [id]);
+    if (!usuario) return <Navigate to="/login" replace />;
+    if (!pedido) return <p role="status">{mensaje}</p>;
 
     const estados = {
         pendiente: "Pendiente de preparación",
@@ -30,8 +30,10 @@ function PagoCorrecto() {
         <main className="container py-5 pagina-pago">
             <section className="panel-pago-cliente resultado-pago-cliente">
                 <div className="icono-resultado-pago" aria-hidden="true">✓</div>
-                <h1 className="letra-titulos">Pago correcto</h1>
-                <p>Tu pedido de prueba fue registrado correctamente.</p>
+                <h1 className="letra-titulos">Compra confirmada</h1>
+                <p>Tu pedido fue registrado correctamente. Pago al recibir o retirar.</p>
+                <button type="button" className="boton-cliente" onClick={() => window.print()}>Imprimir comprobante</button>
+                <ul className="detalle-pago-cliente">{pedido.productos.map((item) => <li key={item.id}><span>{item.nombre} × {item.cantidad}</span><strong>${(item.precio * item.cantidad).toLocaleString("es-CL")}</strong></li>)}</ul>
                 <div className="datos-resultado-pago">
                     <p><strong>Pedido:</strong> {pedido.numero}</p>
                     <p><strong>Fecha:</strong> {pedido.fecha}</p>

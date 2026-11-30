@@ -1,9 +1,18 @@
+import { useState, useEffect } from "react";
 import { Link, useParams } from "react-router-dom";
-import { obtenerPedidos } from "../../assets/js/pedidos";
+import { obtenerPedido } from "../../assets/js/pedidos";
 
 function BoletaAdmin() {
     const { id } = useParams();
-    const pedido = obtenerPedidos().find((item) => String(item.id) === id);
+    const [pedido, setPedido] = useState(null);
+    const [mensaje, setMensaje] = useState("Cargando boleta...");
+    useEffect(() => {
+        let activo = true;
+        obtenerPedido(id).then((datos) => { if (activo) setPedido(datos); })
+            .catch((error) => { if (activo) setMensaje(error.message); });
+        return () => { activo = false; };
+    }, [id]);
+    if (!pedido) return <p role="status">{mensaje}</p>;
     const estados = {
         pendiente: "Pendiente",
         preparacion: "En preparación",

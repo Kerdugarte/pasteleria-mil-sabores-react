@@ -1,51 +1,6 @@
-export const categorias = [
-    {
-        id: 1,
-        nombre: "Tortas cuadradas",
-        valor: "tortas-cuadradas",
-    },
-    {
-        id: 2,
-        nombre: "Tortas circulares",
-        valor: "tortas-circulares",
-    },
-    {
-        id: 3,
-        nombre: "Postres individuales",
-        valor: "postres-individuales",
-    },
-    {
-        id: 4,
-        nombre: "Sin azúcar",
-        valor: "postres-sin-azucar",
-    },
-    {
-        id: 5,
-        nombre: "Pastelería tradicional",
-        valor: "pasteleria-tradicional",
-    },
-    {
-        id: 6,
-        nombre: "Sin gluten",
-        valor: "postres-sin-gluten",
-    },
-    {
-        id: 7,
-        nombre: "Veganos",
-        valor: "postres-veganos",
-    },
-    {
-        id: 8,
-        nombre: "Tortas especiales",
-        valor: "tortas-especiales",
-    },
-];
-
-export function obtenerCategorias() {
-    try {
-        const guardadas = JSON.parse(localStorage.getItem("categorias"));
-        return Array.isArray(guardadas) ? guardadas : categorias;
-    } catch {
-        return categorias;
-    }
+import api from "../../api";
+export async function obtenerCategorias() { return (await api.get("/categorias")).data; }
+export async function guardarCategoria(datos, id) {
+    return (id ? await api.put(`/categorias/${id}`, datos) : await api.post("/categorias", datos)).data;
 }
+export async function eliminarCategoria(id) { await api.delete(`/categorias/${id}`); }

@@ -1,6 +1,15 @@
-import { NavLink } from "react-router-dom";
+import { useState } from "react";
+import { obtenerSesion } from "../assets/js/usuarios";
+import { NavLink, useNavigate } from "react-router-dom";
 
 function Cabecera() {
+    const [busqueda, setBusqueda] = useState("");
+    const navigate = useNavigate();
+    const sesion = obtenerSesion();
+    function buscar(evento) {
+        evento.preventDefault();
+        navigate(busqueda.trim() ? `/productos?buscar=${encodeURIComponent(busqueda.trim())}` : "/productos");
+    }
     return (
         <header>
             <nav className="menu" aria-label="Navegación principal">
@@ -40,7 +49,7 @@ function Cabecera() {
 
                     <li>
                         <NavLink
-                            to="/login"
+                            to={sesion ? (sesion.rol === "admin" ? "/admin" : "/mi-cuenta") : "/login"}
                             className="texto-general"
                             aria-label="Mi cuenta"
                         >
@@ -67,13 +76,15 @@ function Cabecera() {
                     </li>
                 </ul>
 
-                <div className="buscador">
+                <form className="buscador" role="search" onSubmit={buscar}>
                     <input
                         type="search"
                         placeholder="Buscar productos..."
                         aria-label="Buscar productos"
+                        value={busqueda}
+                        onChange={(evento) => setBusqueda(evento.target.value)}
                     />
-                </div>
+                </form>
             </nav>
         </header>
     );

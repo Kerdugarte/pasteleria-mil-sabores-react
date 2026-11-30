@@ -3,7 +3,6 @@ import TarjetaProducto from "../components/TarjetaProducto";
 import { render, screen, fireEvent } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 
-// TEST 1   :) 
 describe('Prueba unitaria para boton Agregar al carrito', () => {
 
     const producto = {

@@ -1,64 +1,21 @@
-export const usuarios = [
-    {
-        nombre: "Administrador",
-        email: "admin@milsabores.cl",
-        password: "admin123",
-        rol: "admin",
-    },
-    {
-        nombre: "Kerly",
-        email: "kerly@gmail.com",
-        password: "1234",
-        rol: "cliente",
-    },
-    {
-        nombre: "Suimei",
-        email: "suimei@gmail.com",
-        password: "1234",
-        rol: "cliente",
-    },
-];
+import api from "../../api";
+import { guardarSesion } from "./sesion";
+export { guardarSesion, obtenerSesion, cerrarSesion } from "./sesion";
 
-export function buscarUsuario(email, password) {
-    return obtenerUsuarios().find(
-        (usuario) =>
-            usuario.email.toLowerCase() === email.trim().toLowerCase() &&
-            usuario.password === password
-    );
+export async function obtenerUsuarios() {
+    return (await api.get("/usuarios")).data.map((usuario) => ({ ...usuario, rol: usuario.rol.toLowerCase() }));
 }
-
-export function guardarSesion(usuario) {
-    const sesion = {
-        nombre: usuario.nombre,
-        email: usuario.email,
-        rol: usuario.rol,
-    };
-
-    localStorage.setItem("usuarioActivo", JSON.stringify(sesion));
+export async function guardarUsuario(datos, id) {
+    const usuario = id
+        ? { nombre: datos.nombre, rol: datos.rol.toUpperCase() }
+        : { nombre: datos.nombre, email: datos.email, password: datos.password, rol: datos.rol.toUpperCase() };
+    return (id ? await api.put(`/usuarios/${id}`, usuario) : await api.post("/usuarios", usuario)).data;
 }
-
-export function obtenerSesion() {
-    try {
-        return JSON.parse(localStorage.getItem("usuarioActivo"));
-    } catch {
-        return null;
-    }
+export async function eliminarUsuario(id) {
+    await api.delete(`/usuarios/${id}`);
 }
-
-export function cerrarSesion() {
-    localStorage.removeItem("usuarioActivo");
-}
-
-
-export function obtenerUsuarios() {
-    try {
-        const guardados = JSON.parse(localStorage.getItem("usuarios"));
-        return Array.isArray(guardados) ? guardados : usuarios;
-    } catch {
-        return usuarios;
-    }
-}
-
-export function guardarUsuarios(actualizados) {
-    localStorage.setItem("usuarios", JSON.stringify(actualizados));
+export async function guardarPerfil(nombre) {
+    const usuario = (await api.put("/usuarios/mi-perfil", { nombre })).data;
+    guardarSesion(usuario);
+    return { ...usuario, rol: usuario.rol.toLowerCase() };
 }
