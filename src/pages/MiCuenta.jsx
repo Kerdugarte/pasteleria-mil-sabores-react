@@ -4,19 +4,20 @@ import { useNavigate, NavLink, Navigate, Outlet } from "react-router-dom";
 import { obtenerSesion, cerrarSesion, guardarSesion } from "../assets/js/usuarios";
 function MiCuenta() {
     const [usuario, setUsuario] = useState(obtenerSesion);
+    const email = usuario?.email;
     const [error, setError] = useState("");
     const navigate = useNavigate();
 
     useEffect(() => {
         let activo = true;
-        if (!usuario) return;
+        if (!email) return;
         api.get("/usuarios/mi-perfil").then(({ data }) => {
             if (!activo) return;
             guardarSesion(data);
             setUsuario({ ...data, rol: data.rol.toLowerCase() });
         }).catch((error) => { if (activo) setError(error.message); });
         return () => { activo = false; };
-    }, [usuario?.email]);
+    }, [email]);
     useEffect(() => {
         function actualizar() { setUsuario(obtenerSesion()); }
         window.addEventListener("sesionActualizada", actualizar);

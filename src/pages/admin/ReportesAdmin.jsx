@@ -81,6 +81,7 @@ function ReportesAdmin() {
                     <article className="card resumen-admin h-100 p-4">
                         <h2 className="h4">Total vendido</h2>
                         <p className="fs-2 fw-bold mb-0">${totalVendido.toLocaleString("es-CL")}</p>
+                        <p className="small mt-2 mb-0">Solo se suman pedidos pagados y no cancelados.</p>
                     </article>
                 </div>
                 <div className="col-12 col-lg-4">
@@ -98,6 +99,7 @@ function ReportesAdmin() {
             </div>
 
             <h2 className="h4 mb-3">Productos más vendidos</h2>
+            <p className="texto-general">Incluye pedidos pagados. Los pedidos con pago al recibir se contabilizan al entregarlos.</p>
             <div className="table-responsive tabla-admin mb-4">
                 <table className="table align-middle" aria-label="Productos más vendidos">
                     <thead>
@@ -118,7 +120,7 @@ function ReportesAdmin() {
                         {productosVendidos.length === 0 && (
                             <tr>
                                 <td colSpan={3} className="text-center py-4">
-                                    No hay productos vendidos en este período.
+                                    No hay productos de pedidos pagados en este período.
                                 </td>
                             </tr>
                         )}

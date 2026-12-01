@@ -5,20 +5,22 @@ import { obtenerSesion, cerrarSesion } from "../assets/js/usuarios";
 import MenuAdmin from "../components/MenuAdmin";
 function LayoutAdmin() {
   const usuario = obtenerSesion();
+  const email = usuario?.email;
+  const rol = usuario?.rol;
   const navigate = useNavigate();
   const location = useLocation();
   const [verificado, setVerificado] = useState(false);
   const [error, setError] = useState("");
   useEffect(() => {
     let activo = true;
-    if (!usuario) return;
+    if (!email) return;
     api.get("/usuarios/mi-perfil").then(({ data }) => {
       if (!activo) return;
-      if (data.rol.toLowerCase() !== usuario.rol) { cerrarSesion(); navigate("/login", { replace: true }); return; }
+      if (data.rol.toLowerCase() !== rol) { cerrarSesion(); navigate("/login", { replace: true }); return; }
       setVerificado(true);
     }).catch((error) => { if (activo) setError(error.message); });
     return () => { activo = false; };
-  }, [usuario?.rol, usuario?.email, navigate]);
+  }, [rol, email, navigate]);
 
   function salir() {
       cerrarSesion();
@@ -31,7 +33,7 @@ function LayoutAdmin() {
 
   if (error) return <p role="alert">{error}</p>;
   if (!verificado) return <p role="status">Verificando sesión...</p>;
-  if (usuario.rol === "vendedor" && !/^\/admin\/(productos(\/\d+)?|pedidos(\/\d+\/boleta)?)\/?$/.test(location.pathname)) {
+  if (usuario.rol === "vendedor" && !/^\/admin\/(productos(\/\d+)?|pedidos(\/nuevo|\/\d+\/boleta)?)\/?$/.test(location.pathname)) {
     return <Navigate to="/admin/productos" replace />;
   }
   return (

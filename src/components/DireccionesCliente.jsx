@@ -1,7 +1,9 @@
+import ConfirmarAccion from "./ConfirmarAccion";
 import { useState, useEffect } from "react";
 import { obtenerCuenta, guardarDireccion as enviarDireccion, eliminarDireccion as borrarDireccion } from "../assets/js/cuenta";
 
 function DireccionesCliente() {
+    const [pendienteEliminar, setPendienteEliminar] = useState(null);
     const [direcciones, setDirecciones] = useState([]);
     const [formulario, setFormulario] = useState({ id: "", nombre: "", direccion: "", comuna: "", telefono: "" });
     const [mensaje, setMensaje] = useState("");
@@ -42,7 +44,6 @@ function DireccionesCliente() {
     }
 
     async function eliminarDireccion(id) {
-        if (!window.confirm("¿Eliminar esta dirección?")) return;
         try {
             await borrarDireccion(id);
             setDirecciones((await obtenerCuenta()).direcciones);
@@ -54,6 +55,8 @@ function DireccionesCliente() {
     }
 
     return (
+        <>
+        {pendienteEliminar !== null && <ConfirmarAccion mensaje="¿Eliminar esta dirección?" alCancelar={() => setPendienteEliminar(null)} alConfirmar={() => eliminarDireccion(pendienteEliminar)} />}
         <section id="mis-direcciones" className="tarjeta-cuenta-cliente">
             <h2>Mis direcciones</h2>
             <p role="status">{mensaje}</p>
@@ -67,7 +70,7 @@ function DireccionesCliente() {
                     <p>{direccion.telefono}</p>
                     <div className="acciones-cuenta-cliente">
                         <button type="button" className="boton-cliente boton-cliente-secundario" onClick={() => abrirFormulario(direccion)}>Editar</button>
-                        <button type="button" className="boton-cliente boton-cliente-secundario" onClick={() => eliminarDireccion(direccion.id)}>Eliminar</button>
+                        <button type="button" className="boton-cliente boton-cliente-secundario" onClick={() => setPendienteEliminar(direccion.id)}>Eliminar</button>
                     </div>
                 </article>
             ))}
@@ -100,6 +103,7 @@ function DireccionesCliente() {
                 </div>
             </form>}
         </section>
+        </>
     );
 }
 export default DireccionesCliente;

@@ -1,3 +1,4 @@
+import ConfirmarAccion from "../../components/ConfirmarAccion";
 import { obtenerSesion } from "../../assets/js/usuarios";
 import { useState, useEffect } from "react";
 import { obtenerProductos, eliminarProducto as borrarProducto } from "../../assets/js/Datos";
@@ -7,6 +8,7 @@ import TarjetaProducto from "../../components/TarjetaProducto";
 import FiltroProductos from "../../components/FiltroProductos";
 import Paginacion from "../../components/Paginacion";
 function ProductosAdmin() {
+    const [pendienteEliminar, setPendienteEliminar] = useState(null);
     const soloLectura = obtenerSesion()?.rol === "vendedor";
     const [productos, setProductos] = useState([]);
     const [errorCarga, setErrorCarga] = useState("");
@@ -27,7 +29,6 @@ function ProductosAdmin() {
     const [paginaActual, setPaginaActual] = useState(1);
 
     async function eliminarProducto(id) {
-        if (!window.confirm("¿Eliminar este producto del catálogo? Las compras anteriores conservarán su detalle.")) return;
         try {
             await borrarProducto(id);
             const actualizados = await obtenerProductos();
@@ -76,6 +77,7 @@ function ProductosAdmin() {
 
     return (
         <>
+        {pendienteEliminar !== null && <ConfirmarAccion mensaje="¿Eliminar este producto del catálogo? Las compras anteriores conservarán su detalle." alCancelar={() => setPendienteEliminar(null)} alConfirmar={() => eliminarProducto(pendienteEliminar)} />}
         {errorCarga && <p className="alert alert-danger" role="alert">{errorCarga}</p>}
         <section className="catalogo-admin">
             <header className="encabezado-admin">
@@ -138,7 +140,7 @@ function ProductosAdmin() {
                             producto={item}
                             esAdmin={true}
                             soloLectura={soloLectura}
-                            alEliminar={eliminarProducto}
+                            alEliminar={setPendienteEliminar}
                         />
                     </div>
                 ))}

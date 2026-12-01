@@ -1,39 +1,72 @@
-# Pastelería Mil Sabores
+# Pastelería Mil Sabores — Frontend
 
-Tienda y administración desarrolladas con React, Vite y Bootstrap. Consume la API de Spring Boot con Axios y utiliza JWT para iniciar sesión.
+Tienda y administración desarrolladas con React, Vite y Bootstrap. Se comunica con el backend Spring Boot mediante Axios y utiliza JWT para la sesión.
 
-## Ejecutar
+## Requisitos
 
-Primero inicia MySQL y Spring Boot desde la carpeta del backend con `docker compose --profile completo up --build -d` (tras completar su `.env`). No necesitas MySQL Server instalado directamente. Después, en esta carpeta:
+- Node.js compatible con Vite: 20.19+ o 22.12+ (incluye npm).
+- Backend y MySQL funcionando. Sigue primero el README del backend.
+
+## 1. Preparar la conexión
+
+En esta carpeta, junto a `package.json`, copia `.env.example` y renombra la copia a `.env.local`. Su contenido es:
+
+```dotenv
+VITE_API_URL=http://localhost:8089/api/v1
+```
+
+Aquí no se colocan contraseñas de MySQL ni la clave JWT. Reinicia React si modificas este archivo.
+
+## 2. Ejecutar
+
+En la terminal de esta carpeta:
 
 ```bash
 npm ci
 npm run dev -- --port 5174 --strictPort
 ```
 
-Abre `http://localhost:5174`. Para llevar las mismas cuentas y pedidos a otro computador, sigue `docs/TRASLADO.md` del backend.
+Abre http://localhost:5174 y deja la terminal abierta. Estos comandos sirven en Mac, Windows y Linux. Para detener React pulsa Ctrl+C. Si el puerto está ocupado, detén la ejecución anterior antes de volver a iniciarlo.
 
-La API predeterminada es `http://localhost:8089/api/v1`. Para cambiarla, copia `.env.example` a `.env.local` y modifica `VITE_API_URL`. Los puertos de desarrollo permitidos son 5173 y 5174.
+En una instalación nueva, usa el correo y contraseña de administrador definidos en el `.env` del backend. Los clientes se registran desde la página. Cada computador usa su propia base; para conservar las mismas cuentas y compras debes trasladar también el respaldo de MySQL.
 
 ## Funciones
 
-Catálogo, categorías, carrito, compra con retiro o envío, comprobante, cuenta, direcciones, preferencias de pago, blog, recetas y contacto. Administración de productos, categorías, usuarios internos, pedidos, consultas, historial y dos reportes: ventas y productos más vendidos.
+Catálogo, destacados, filtros, carrito, compra con retiro o envío, comprobante, cuenta, direcciones, preferencia de pago, blog, recetas y contacto. Administración de productos, categorías, usuarios internos, pedidos, consultas, historial y reportes de ventas y productos vendidos.
 
-El cliente accede a la tienda y a sus propios datos. El vendedor consulta productos y pedidos. El administrador gestiona el sistema. El pago se realiza al recibir o retirar; no hay cobros bancarios en línea.
+El cliente accede a la tienda y sus datos. El vendedor consulta productos y pedidos y registra pedidos para clientes existentes, sin cambiar sus estados. El administrador gestiona el sistema. No se realizan cobros bancarios en línea. Las ventas del reporte corresponden a pedidos pagados y no cancelados.
 
-Los datos se guardan en MySQL. El navegador conserva el token, los datos básicos de sesión y el carrito antes de confirmar la compra.
+La sesión y el carrito temporal se guardan en el navegador. Al cerrar sesión o cambiar de cuenta se elimina el carrito anterior. Los productos y las compras confirmadas se guardan en MySQL mediante el backend.
 
-## Pruebas
+## Comprobar el proyecto
 
 ```bash
 npm run test -- --run
-npm run test:coverage
+npm run lint
 npm run build
 ```
 
-El reporte se encuentra en `coverage/index.html`. Las pruebas de frontend simulan respuestas de la API mediante mocks; no requieren MySQL.
+Para generar cobertura:
+
+```bash
+npm run test:coverage
+```
+
+Abre `coverage/index.html` para consultar el resultado. Las pruebas usan mocks para la API y no requieren MySQL. `dist/` y `coverage/` son carpetas generadas, no el código fuente.
+
+## Carpetas
+
+- `src/pages`: páginas de cliente y administración.
+- `src/components`: tarjetas, filtros, formularios y ventanas reutilizables.
+- `src/layouts`: estructura y navegación común.
+- `src/assets/js`: funciones para datos, carrito y sesión.
+- `src/assets/css`: estilos.
+- `src/test`: pruebas unitarias.
+- `public/img`: imágenes.
 
 ## Integrantes
 
 - Kerly Dugarte
 - Suimey Flores
+
+El vendedor también puede registrar pedidos para clientes sin cuenta, con nombre y teléfono opcional. Estos pedidos no crean usuarios ni aparecen en una cuenta personal. El descuento de primera compra se reserva a clientes registrados.

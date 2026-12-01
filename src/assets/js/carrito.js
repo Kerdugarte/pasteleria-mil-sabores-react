@@ -1,8 +1,9 @@
 import { productosDelCatalogo } from "./Datos.js";
 
-export function obtenerCarrito() {
+export function obtenerCarrito(productosActuales) {
     try {
-        const producto = productosDelCatalogo();
+        const producto = productosActuales ?? productosDelCatalogo();
+        const validarCatalogo = Array.isArray(productosActuales) || producto.length > 0;
         const guardado = JSON.parse(localStorage.getItem("carrito") || "[]");
 
         if (!Array.isArray(guardado)) {
@@ -10,7 +11,7 @@ export function obtenerCarrito() {
         }
 
         return guardado.map((item) => {
-            const actual = producto.find((articulo) => articulo.id === item?.id) || item;
+            const actual = producto.find((articulo) => articulo.id === item?.id) || (validarCatalogo ? null : item);
             const cantidad = Number(item?.cantidad);
 
             if (!actual || actual.stock <= 0 || !Number.isInteger(cantidad) || cantidad < 1) {

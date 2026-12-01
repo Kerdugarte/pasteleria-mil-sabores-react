@@ -25,6 +25,7 @@ import NuevoUsuario from "./pages/admin/NuevoUsuario";
 import CategoriasAdmin from "./pages/admin/CategoriasAdmin";
 import NuevaCategoria from "./pages/admin/NuevaCategoria";
 import Blog from "./pages/Blog";
+import NuevoPedido from "./pages/admin/NuevoPedido";
 import PedidosAdmin from "./pages/admin/PedidosAdmin";
 import ReportesAdmin from "./pages/admin/ReportesAdmin";
 import PerfilAdmin from "./pages/admin/PerfilAdmin";
@@ -76,6 +77,7 @@ function App() {
         <Route path="categorias/nueva" element={<NuevaCategoria />} />
         <Route path="categorias/:id/editar" element={<NuevaCategoria />} />
         <Route path="pedidos" element={<PedidosAdmin />} />
+        <Route path="pedidos/nuevo" element={<NuevoPedido />} />
         <Route path="pedidos/:id/boleta" element={<BoletaAdmin />} />
         <Route path="reportes" element={<ReportesAdmin />} />
         <Route path="perfil" element={<PerfilAdmin />} />

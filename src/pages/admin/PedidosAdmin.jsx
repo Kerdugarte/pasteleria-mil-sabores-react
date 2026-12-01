@@ -4,6 +4,8 @@ import { obtenerPedidos, cambiarEstadoPedido } from "../../assets/js/pedidos";
 import { Link } from "react-router-dom";
 function PedidosAdmin() {
     const soloLectura = obtenerSesion()?.rol === "vendedor";
+    const [filtro, setFiltro] = useState("todos");
+    const estados = { pendiente: "Pendiente", preparacion: "En preparación", listo: "Listo", entregado: "Entregado", cancelado: "Cancelado" };
     const [pedidos, setPedidos] = useState([]);
     const [errorCarga, setErrorCarga] = useState("");
     useEffect(() => {
@@ -14,7 +16,7 @@ function PedidosAdmin() {
             } catch (error) { if (activo) setErrorCarga(error.message); }
         }
         cargar();
-        return () => { activo = false; };
+    return () => { activo = false; };
     }, []);
 
     const [error, setError] = useState("");
@@ -27,6 +29,9 @@ function PedidosAdmin() {
         } catch (error) { setError(error.message); }
     }
 
+    const visibles = pedidos.filter((pedido) => filtro === "todos"
+        || (filtro === "proceso" ? ["pendiente", "preparacion", "listo"].includes(pedido.estado) : pedido.estado === filtro));
+
     return (
         <>
         {errorCarga && <p className="alert alert-danger" role="alert">{errorCarga}</p>}
@@ -37,7 +42,7 @@ function PedidosAdmin() {
                 </h1>
 
                 <p className="texto-general">
-                    {soloLectura ? "Consulta los pedidos y sus boletas." : "Consulta los pedidos y actualiza su estado."}
+                    {soloLectura ? "Registra pedidos y consulta sus estados y detalles." : "Consulta los pedidos y actualiza su estado."}
                 </p>
             </header>
 
@@ -45,6 +50,21 @@ function PedidosAdmin() {
                 <p className="alert alert-danger" role="alert">{error}</p>
             )}
 
+            <div className="d-flex justify-content-center flex-wrap gap-3 mb-4">
+                <Link to="/admin/pedidos/nuevo" className="boton-admin">+ Nuevo pedido</Link>
+            </div>
+            <div className="mb-4 texto-general">
+                <label htmlFor="filtro-pedidos" className="form-label">Mostrar pedidos</label>
+                <select id="filtro-pedidos" className="form-select" value={filtro} onChange={(evento) => setFiltro(evento.target.value)}>
+                    <option value="todos">Todos</option>
+                    <option value="proceso">En proceso</option>
+                    <option value="pendiente">Pendientes</option>
+                    <option value="preparacion">En preparación</option>
+                    <option value="listo">Listos</option>
+                    <option value="entregado">Entregados</option>
+                    <option value="cancelado">Cancelados</option>
+                </select>
+            </div>
             <div className="table-responsive tabla-admin">
                 <table className="table align-middle">
                     <thead>
@@ -59,7 +79,7 @@ function PedidosAdmin() {
                     </thead>
 
                     <tbody>
-                        {pedidos.map((pedido) => (
+                        {visibles.map((pedido) => (
                             <tr key={pedido.id}>
                                 <td>{pedido.numero || pedido.id}</td>
                                 <td>{pedido.cliente}</td>
@@ -68,6 +88,7 @@ function PedidosAdmin() {
                                     ${pedido.total.toLocaleString("es-CL")}
                                 </td>
                                 <td>
+                                    {soloLectura ? <span>{estados[pedido.estado] || pedido.estado}</span> : <>
                                     <label
                                         htmlFor={`estado-${pedido.id}`}
                                         className="visually-hidden"
@@ -93,6 +114,7 @@ function PedidosAdmin() {
                                         <option value="entregado">Entregado</option>
                                         <option value="cancelado">Cancelado</option>
                                     </select>
+                                    </>}
                                 </td>
                                 <td>
                                     <Link to={`/admin/pedidos/${pedido.id}/boleta`} className="boton-admin">
@@ -102,10 +124,10 @@ function PedidosAdmin() {
                             </tr>
                         ))}
 
-                        {pedidos.length === 0 && (
+                        {visibles.length === 0 && (
                             <tr>
                                 <td colSpan={6} className="text-center py-5">
-                                    No hay pedidos registrados.
+                                    No hay pedidos para este filtro.
                                 </td>
                             </tr>
                         )}

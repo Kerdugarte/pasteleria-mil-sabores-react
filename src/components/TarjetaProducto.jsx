@@ -83,7 +83,7 @@ function TarjetaProducto({ producto, esAdmin = false, esDetalle = false, soloLec
                     </p>
                 )}
 
-                {esDetalle && (
+                {esDetalle && !esAdmin && (
                     <CantidadProducto
                         cantidad={cantidad}
                         cambiarCantidad={cambiarCantidad}

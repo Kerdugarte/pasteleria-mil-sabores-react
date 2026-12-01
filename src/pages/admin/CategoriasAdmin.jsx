@@ -1,8 +1,10 @@
+import ConfirmarAccion from "../../components/ConfirmarAccion";
 import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import { obtenerCategorias, eliminarCategoria as borrarCategoria } from "../../assets/js/categorias";
 
 function CategoriasAdmin() {
+    const [pendienteEliminar, setPendienteEliminar] = useState(null);
     const [categorias, setCategorias] = useState([]);
     const [errorCarga, setErrorCarga] = useState("");
     useEffect(() => {
@@ -18,8 +20,6 @@ function CategoriasAdmin() {
 
     const [mensaje, setMensaje] = useState("");
     async function eliminarCategoria(id) {
-        const categoria = categorias.find((item) => item.id === id);
-        if (!window.confirm(`¿Eliminar la categoría ${categoria.nombre}?`)) return;
         try {
             await borrarCategoria(id);
             const actualizadas = await obtenerCategorias();
@@ -31,6 +31,7 @@ function CategoriasAdmin() {
     }
     return (
         <>
+        {pendienteEliminar !== null && <ConfirmarAccion mensaje="¿Eliminar esta categoría?" alCancelar={() => setPendienteEliminar(null)} alConfirmar={() => eliminarCategoria(pendienteEliminar)} />}
         {errorCarga && <p className="alert alert-danger" role="alert">{errorCarga}</p>}
         <section>
             <header className="encabezado-admin">
@@ -48,7 +49,7 @@ function CategoriasAdmin() {
                             <p>{categoria.valor}</p>
                             <div className="d-flex justify-content-center flex-wrap gap-2 mt-auto">
                                 <Link to={`/admin/categorias/${categoria.id}/editar`} className="boton-admin">Editar</Link>
-                                <button type="button" className="boton-admin" onClick={() => eliminarCategoria(categoria.id)}>Eliminar</button>
+                                <button type="button" className="boton-admin" onClick={() => setPendienteEliminar(categoria.id)}>Eliminar</button>
                             </div>
                         </article>
                     </div>

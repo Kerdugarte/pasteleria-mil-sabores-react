@@ -9,7 +9,12 @@ function Carrito() {
         let activo = true;
         async function cargar() {
             try {
-                await obtenerProductos(); if (activo) setCarrito(obtenerCarrito());
+                const productos = await obtenerProductos();
+                if (activo) {
+                    const actualizado = obtenerCarrito(productos);
+                    guardarCarrito(actualizado);
+                    setCarrito(actualizado);
+                }
             } catch (error) { if (activo) setErrorCarga(error.message); }
         }
         cargar();

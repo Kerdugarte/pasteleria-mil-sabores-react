@@ -4,10 +4,12 @@ import { obtenerCuenta, metodosPago } from "../assets/js/cuenta";
 import { useState, useEffect } from "react";
 import { useNavigate, Link, Navigate } from "react-router-dom";
 import { obtenerSesion } from "../assets/js/usuarios";
-import { obtenerCarrito } from "../assets/js/carrito";
+import { obtenerCarrito, guardarCarrito } from "../assets/js/carrito";
 import { calcularCompra, confirmarCompra } from "../assets/js/pago";
 function Pago() {
     const usuario = obtenerSesion();
+    const email = usuario?.email;
+    const rol = usuario?.rol;
     const [carrito, setCarrito] = useState(obtenerCarrito);
     const [cuenta, setCuenta] = useState({ direcciones: [], metodoPago: "efectivo" });
     const [primeraCompra, setPrimeraCompra] = useState(false);
@@ -20,12 +22,15 @@ function Pago() {
 
     useEffect(() => {
         let activo = true;
-        if (!usuario || usuario.rol !== "cliente") return;
+        if (!email || rol !== "cliente") return;
         async function cargar() {
             try {
-                const [datos, pedidos] = await Promise.all([obtenerCuenta(), obtenerPedidos(), obtenerProductos()]);
+                const [datos, pedidos, productos] = await Promise.all([obtenerCuenta(), obtenerPedidos(), obtenerProductos()]);
                 if (!activo) return;
-                setCuenta(datos); setCarrito(obtenerCarrito());
+                const actualizado = obtenerCarrito(productos);
+                guardarCarrito(actualizado);
+                setCuenta(datos);
+                setCarrito(actualizado);
                 setPrimeraCompra(!pedidos.some((pedido) => pedido.estado !== "cancelado"));
                 setFormulario((anterior) => ({ ...anterior, metodoPago: datos.metodoPago }));
             } catch (error) { if (activo) setError(error.message); }
@@ -33,7 +38,7 @@ function Pago() {
         }
         cargar();
         return () => { activo = false; };
-    }, [usuario?.email, usuario?.rol]);
+    }, [email, rol]);
 
     function cambiarCampo(evento) {
         setFormulario({ ...formulario, [evento.target.name]: evento.target.value });

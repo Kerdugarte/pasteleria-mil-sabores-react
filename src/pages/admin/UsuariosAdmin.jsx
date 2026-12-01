@@ -1,8 +1,10 @@
+import ConfirmarAccion from "../../components/ConfirmarAccion";
 import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import { obtenerUsuarios, eliminarUsuario as borrarUsuario, obtenerSesion } from "../../assets/js/usuarios";
 
 function UsuariosAdmin() {
+    const [pendienteEliminar, setPendienteEliminar] = useState(null);
     const [usuarios, setUsuarios] = useState([]);
     const [errorCarga, setErrorCarga] = useState("");
     useEffect(() => {
@@ -23,7 +25,6 @@ function UsuariosAdmin() {
             setMensaje("No puedes eliminar la cuenta con la que iniciaste sesión.");
             return;
         }
-        if (!window.confirm("¿Eliminar este administrador?")) return;
         try {
             await borrarUsuario(usuarios.find((usuario) => usuario.email === email).id);
             const actualizados = await obtenerUsuarios();
@@ -35,6 +36,7 @@ function UsuariosAdmin() {
     }
     return (
         <>
+        {pendienteEliminar !== null && <ConfirmarAccion mensaje="¿Eliminar este usuario?" alCancelar={() => setPendienteEliminar(null)} alConfirmar={() => eliminarUsuario(pendienteEliminar)} />}
         {errorCarga && <p className="alert alert-danger" role="alert">{errorCarga}</p>}
         <section>
             <header className="encabezado-admin">
@@ -54,7 +56,7 @@ function UsuariosAdmin() {
                                 <td>
                                     <div className="d-flex flex-wrap gap-2">
                                         <Link to={usuario.email === sesion?.email ? "/admin/perfil" : `/admin/usuarios/${encodeURIComponent(usuario.email)}/editar`} className="boton-admin">Editar</Link>
-                                        <button type="button" className="boton-admin" onClick={() => eliminarUsuario(usuario.email)}>Eliminar</button>
+                                        <button type="button" className="boton-admin" onClick={() => setPendienteEliminar(usuario.email)}>Eliminar</button>
                                     </div>
                                 </td>
                             </tr>

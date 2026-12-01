@@ -6,6 +6,10 @@ import { obtenerPedido } from "../assets/js/pedidos";
 function PagoCorrecto() {
     const { id } = useParams();
     const usuario = obtenerSesion();
+    useEffect(() => {
+        document.body.classList.add("imprimir-comprobante");
+        return () => document.body.classList.remove("imprimir-comprobante");
+    }, []);
 
     const [pedido, setPedido] = useState(null);
     const [mensaje, setMensaje] = useState("Cargando pedido...");
@@ -29,10 +33,11 @@ function PagoCorrecto() {
     return (
         <main className="container py-5 pagina-pago">
             <section className="panel-pago-cliente resultado-pago-cliente">
+                <h2 className="titulo-comprobante-impreso">Pastelería Mil Sabores · Comprobante de pedido</h2>
                 <div className="icono-resultado-pago" aria-hidden="true">✓</div>
                 <h1 className="letra-titulos">Compra confirmada</h1>
                 <p>Tu pedido fue registrado correctamente. Pago al recibir o retirar.</p>
-                <button type="button" className="boton-cliente" onClick={() => window.print()}>Imprimir comprobante</button>
+                <button type="button" className="boton-cliente no-imprimir" onClick={() => window.print()}>Imprimir comprobante</button>
                 <ul className="detalle-pago-cliente">{pedido.productos.map((item) => <li key={item.id}><span>{item.nombre} × {item.cantidad}</span><strong>${(item.precio * item.cantidad).toLocaleString("es-CL")}</strong></li>)}</ul>
                 <div className="datos-resultado-pago">
                     <p><strong>Pedido:</strong> {pedido.numero}</p>
@@ -46,7 +51,7 @@ function PagoCorrecto() {
                     <p>Productos: ${pedido.subtotal.toLocaleString("es-CL")} · Descuento: ${pedido.descuento.toLocaleString("es-CL")} · Envío: ${pedido.costoEnvio.toLocaleString("es-CL")}</p>
                 </div>}
 
-                <div className="d-flex justify-content-center flex-wrap gap-3 mt-4">
+                <div className="d-flex justify-content-center flex-wrap gap-3 mt-4 no-imprimir">
                     <Link to="/mi-cuenta" className="boton-cliente">Ir a mi cuenta</Link>
                     <Link to="/productos" className="boton-cliente boton-cliente-secundario">Seguir comprando</Link>
                 </div>

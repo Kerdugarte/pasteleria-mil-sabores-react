@@ -5,7 +5,7 @@ import Carrito from "../pages/Carrito";
 
 vi.mock("../assets/js/Datos", () => ({
     productosDelCatalogo: () => [],
-    obtenerProductos: vi.fn().mockResolvedValue([])
+    obtenerProductos: vi.fn().mockResolvedValue([{ id: 1, nombre: "Torta de chocolate", precio: 10000, stock: 5, imagen: "/img/torta.jpg" }])
 }));
 
 

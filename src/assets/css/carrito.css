@@ -272,3 +272,20 @@
         padding: 24px;
     }
 }
+
+.titulo-comprobante-impreso { display: none; }
+@media print {
+    @page { margin: 12mm; }
+    body.imprimir-comprobante, body.imprimir-comprobante #root { background: white !important; min-height: 0 !important; }
+    body.imprimir-comprobante header, body.imprimir-comprobante footer,
+    body.imprimir-comprobante .no-imprimir,
+    body.imprimir-comprobante .icono-resultado-pago { display: none !important; }
+    body.imprimir-comprobante .pagina-pago { max-width: none; width: 100%; padding: 0 !important; margin: 0 !important; min-height: 0; }
+    body.imprimir-comprobante .panel-pago-cliente { width: 100%; max-width: none; padding: 0; margin: 0; border: 0; border-radius: 0; box-shadow: none; background: white; }
+    body.imprimir-comprobante .titulo-comprobante-impreso { display: block; font-size: 18pt; margin-bottom: 16pt; }
+    body.imprimir-comprobante h1 { font-size: 22pt; margin: 12pt 0; }
+    body.imprimir-comprobante p, body.imprimir-comprobante li { font-size: 11pt; line-height: 1.4; margin: 7pt 0; }
+    body.imprimir-comprobante .detalle-pago-cliente { margin: 14pt 0; padding: 0; }
+    body.imprimir-comprobante .detalle-pago-cliente li { break-inside: avoid; padding: 8pt 0; }
+    body.imprimir-comprobante .datos-resultado-pago { padding: 10pt; margin: 10pt 0; break-inside: avoid; }
+}
