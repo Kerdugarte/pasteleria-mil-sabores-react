@@ -9,7 +9,7 @@ function Login() {
         password: "",
     });
 
-    const [registro, setRegistro] = useState({ nombre: "", email: "", fechaNacimiento: "", password: "" });
+    const [registro, setRegistro] = useState({ nombre: "", email: "", fechaNacimiento: "", password: "", repetirPassword: "" });
     const [enviando, setEnviando] = useState(false);
     const [registrando, setRegistrando] = useState(false);
     const [error, setError] = useState("");
@@ -71,7 +71,7 @@ function Login() {
         const fecha = registro.fechaNacimiento;
         const password = registro.password.trim();
 
-        if (!nombre || !email || !fecha || !password) {
+        if (!nombre || !email || !fecha || !password || !registro.repetirPassword.trim()) {
             setErrorRegistro("Debes completar todos los campos.");
             return;
         }
@@ -79,12 +79,16 @@ function Login() {
             setErrorRegistro("Ingresa un email válido.");
             return;
         }
+        if (registro.password !== registro.repetirPassword) {
+            setErrorRegistro("Las contraseñas no coinciden.");
+            return;
+        }
         setRegistrando(true);
         try {
             await registrarUsuario({ nombre, email, password: registro.password, fechaNacimiento: fecha });
             setFormulario({ email, password: "" });
             setError("");
-            setRegistro({ nombre: "", email: "", fechaNacimiento: "", password: "" });
+            setRegistro({ nombre: "", email: "", fechaNacimiento: "", password: "", repetirPassword: "" });
             setMensajeRegistro("Cuenta creada correctamente. Ya puedes ingresar.");
         } catch (error) {
             setErrorRegistro(error.response?.status === 409
@@ -211,6 +215,10 @@ function Login() {
                             <div className="mb-4">
                                 <label htmlFor="passwordRegistro" className="form-label">Contraseña</label>
                                 <input id="passwordRegistro" name="password" type="password" className="form-control" placeholder="********" autoComplete="new-password" value={registro.password} onChange={cambiarRegistro} required />
+                            </div>
+                            <div className="mb-4">
+                                <label htmlFor="repetirPasswordRegistro" className="form-label">Repetir contraseña</label>
+                                <input id="repetirPasswordRegistro" name="repetirPassword" type="password" className="form-control" placeholder="Repite tu contraseña" autoComplete="new-password" value={registro.repetirPassword} onChange={cambiarRegistro} required />
                             </div>
                             {errorRegistro && <p className="alert alert-danger" role="alert">{errorRegistro}</p>}
                             {mensajeRegistro && <p className="alert alert-success" role="status">{mensajeRegistro}</p>}

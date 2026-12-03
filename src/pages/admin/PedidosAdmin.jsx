@@ -74,7 +74,7 @@ function PedidosAdmin() {
                             <th scope="col">Fecha</th>
                             <th scope="col">Total</th>
                             <th scope="col">Estado</th>
-                            <th scope="col">Boleta</th>
+                            <th scope="col">Comprobante</th>
                         </tr>
                     </thead>
 
@@ -118,7 +118,7 @@ function PedidosAdmin() {
                                 </td>
                                 <td>
                                     <Link to={`/admin/pedidos/${pedido.id}/boleta`} className="boton-admin">
-                                        Ver boleta
+                                        {pedido.estado === "entregado" && pedido.pago === "pagado" ? "Ver boleta" : "Ver detalle"}
                                     </Link>
                                 </td>
                             </tr>

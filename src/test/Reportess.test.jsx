@@ -3,13 +3,17 @@ import { render, screen, fireEvent, within } from "@testing-library/react";
 import ReportesAdmin from "../pages/admin/ReportesAdmin";
 
 
-import { obtenerPedidos } from "../assets/js/pedidos";
-vi.mock("../assets/js/pedidos", () => ({ obtenerPedidos: vi.fn() }));
+import { obtenerPedidos, obtenerBoletas } from "../assets/js/pedidos";
+vi.mock("../assets/js/pedidos", () => ({ obtenerPedidos: vi.fn(), obtenerBoletas: vi.fn() }));
 
 describe("Reportes", () => {
     beforeEach(() => {
         localStorage.clear();
 
+        obtenerBoletas.mockResolvedValue([
+            { fechaEmision: "2026-10-20", total: 10000, detalles: [{ productoIdOriginal: 1, nombre: "Torta", cantidad: 2, subtotal: 6000 }, { productoIdOriginal: 2, nombre: "Galletas", cantidad: 4, subtotal: 4000 }] },
+            { fechaEmision: "2026-10-25", total: 20000, detalles: [{ productoIdOriginal: 1, nombre: "Torta", cantidad: 3, subtotal: 9000 }, { productoIdOriginal: 2, nombre: "Galletas", cantidad: 6, subtotal: 6000 }, { productoIdOriginal: 3, nombre: "Cupcake", cantidad: 1, subtotal: 5000 }] },
+        ]);
         obtenerPedidos.mockResolvedValue([
                 {
                     id: "1",

@@ -38,7 +38,7 @@ function PedidosCliente({ email }) {
                         {pedido.entrega.metodoPago && <p>Método de pago: {metodosPago.find((metodo) => metodo.valor === pedido.entrega.metodoPago)?.nombre || pedido.entrega.metodoPago}</p>}
                     </>}
                     <p>Total: ${pedido.total.toLocaleString("es-CL")}</p>
-                    <div className="acciones-cuenta-cliente"><Link to={`/pago/correcto/${pedido.id}`} className="boton-cliente boton-cliente-secundario">Ver confirmación</Link></div>
+                    <div className="acciones-cuenta-cliente"><Link to={`/pago/correcto/${pedido.id}`} className="boton-cliente boton-cliente-secundario">{pedido.estado === "entregado" && pedido.pago === "pagado" ? "Ver boleta" : "Ver confirmación"}</Link></div>
                 </details>
             ))}
         </section>

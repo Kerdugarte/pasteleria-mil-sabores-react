@@ -1,14 +1,16 @@
 import { useState, useEffect } from "react";
 import { Link, useParams } from "react-router-dom";
-import { obtenerPedido } from "../../assets/js/pedidos";
+import Boleta from "../../components/Boleta";
+import { obtenerPedido, obtenerBoletaPedido } from "../../assets/js/pedidos";
 
 function BoletaAdmin() {
     const { id } = useParams();
     const [pedido, setPedido] = useState(null);
-    const [mensaje, setMensaje] = useState("Cargando boleta...");
+    const [boleta, setBoleta] = useState(null);
+    const [mensaje, setMensaje] = useState("Cargando comprobante...");
     useEffect(() => {
         let activo = true;
-        obtenerPedido(id).then((datos) => { if (activo) setPedido(datos); })
+        Promise.all([obtenerPedido(id), obtenerBoletaPedido(id)]).then(([datos, venta]) => { if (activo) { setPedido(datos); setBoleta(venta); } })
             .catch((error) => { if (activo) setMensaje(error.message); });
         return () => { activo = false; };
     }, [id]);
@@ -24,7 +26,7 @@ function BoletaAdmin() {
     return (
         <section className="boleta-admin">
             <header className="encabezado-admin">
-                <h1 className="letra-titulos">Boleta del pedido</h1>
+                <h1 className="letra-titulos">{boleta ? "Boleta de venta" : "Detalle del pedido"}</h1>
             </header>
             <div className="d-flex justify-content-between flex-wrap gap-3 mb-4 acciones-boleta-admin">
                 <Link to="/admin/pedidos" className="boton-admin">← Volver a pedidos</Link>
@@ -32,7 +34,8 @@ function BoletaAdmin() {
                     Imprimir
                 </button>
             </div>
-            <article className="card resumen-admin p-4 p-md-5">
+            {boleta ? <Boleta boleta={boleta} /> : <article className="card resumen-admin p-4 p-md-5">
+                <p>{pedido.estado === "cancelado" ? "Pedido cancelado. No se emitió boleta." : "Comprobante de pedido. La boleta se emite al entregar y registrar el pago."}</p>
                 <img src="/img/logoLetra.png" alt="Pastelería Mil Sabores" className="logo-boleta-admin" />
                 <h2 className="h4">Pedido {pedido.numero || pedido.id}</h2>
                 <p><strong>Fecha:</strong> {pedido.fecha}</p>
@@ -67,7 +70,7 @@ function BoletaAdmin() {
                     <p>Productos: ${pedido.subtotal.toLocaleString("es-CL")} · Descuento: ${pedido.descuento.toLocaleString("es-CL")} · Envío: ${pedido.costoEnvio.toLocaleString("es-CL")}</p>
                 </div>}
                 <p className="fs-3 fw-bold text-end">Total: ${pedido.total.toLocaleString("es-CL")}</p>
-            </article>
+            </article>}
         </section>
     );
 }

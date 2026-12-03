@@ -5,3 +5,9 @@ export async function cambiarEstadoPedido(id, estado) { return (await api.put(`/
 
 export async function obtenerClientesPedido() { return (await api.get("/pedidos/clientes")).data; }
 export async function registrarPedidoVendedor(datos) { return (await api.post("/pedidos/mostrador", datos)).data; }
+
+export async function obtenerBoletas() { return (await api.get("/boletas")).data; }
+export async function obtenerBoletaPedido(id) {
+    try { return (await api.get(`/pedidos/${id}/boleta`)).data; }
+    catch (error) { if (error.response?.status === 404) return null; throw error; }
+}

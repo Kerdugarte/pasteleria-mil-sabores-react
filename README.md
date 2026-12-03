@@ -70,3 +70,7 @@ Abre `coverage/index.html` para consultar el resultado. Las pruebas usan mocks p
 - Suimey Flores
 
 El vendedor también puede registrar pedidos para clientes sin cuenta, con nombre y teléfono opcional. Estos pedidos no crean usuarios ni aparecen en una cuenta personal. El descuento de primera compra se reserva a clientes registrados.
+
+## Comprobantes y boletas
+
+El detalle de un pedido pendiente o cancelado es un comprobante de pedido. Al entregarlo, el administrador registra su pago y el backend emite una única boleta con folio propio. Desde Pedidos, Historial y Mi cuenta se puede consultar e imprimir la boleta cuando corresponde. La vista utiliza los importes guardados en `boleta` y `detalle_boleta`, sin recalcular precios del catálogo. Los reportes toman las ventas desde las boletas por fecha de emisión. El vendedor consulta las boletas pero no cambia los estados de los pedidos. Los comprobantes son académicos y no tienen validez tributaria.

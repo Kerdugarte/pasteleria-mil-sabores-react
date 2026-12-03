@@ -1,15 +1,16 @@
 import { useState, useEffect } from "react";
-import { obtenerPedidos } from "../../assets/js/pedidos";
+import { obtenerPedidos, obtenerBoletas } from "../../assets/js/pedidos";
 function ReportesAdmin() {
     const [desde, setDesde] = useState("");
     const [hasta, setHasta] = useState("");
     const [pedidos, setPedidos] = useState([]);
+    const [boletas, setBoletas] = useState([]);
     const [errorCarga, setErrorCarga] = useState("");
     useEffect(() => {
         let activo = true;
         async function cargar() {
             try {
-                const datos = await obtenerPedidos(); if (activo) setPedidos(datos);
+                const [datos, ventas] = await Promise.all([obtenerPedidos(), obtenerBoletas()]); if (activo) { setPedidos(datos); setBoletas(ventas); }
             } catch (error) { if (activo) setErrorCarga(error.message); }
         }
         cargar();
@@ -22,25 +23,23 @@ function ReportesAdmin() {
             (!hasta || pedido.fechaRegistro <= hasta);
     });
 
-    const ventas = pedidosFiltrados.filter(
-        (pedido) => pedido.pago === "pagado" && pedido.estado !== "cancelado"
-    );
+    const ventas = boletas.filter((boleta) => (!desde || boleta.fechaEmision >= desde) && (!hasta || boleta.fechaEmision <= hasta));
     const totalVendido = ventas.reduce((suma, pedido) => suma + pedido.total, 0);
     const pendientes = pedidosFiltrados.filter((pedido) => pedido.estado === "pendiente");
     const productosVendidos = [];
 
     ventas.forEach((pedido) => {
-        (pedido.productos || []).forEach((item) => {
-            const existente = productosVendidos.find((producto) => producto.id === item.id);
+        (pedido.detalles || []).forEach((item) => {
+            const existente = productosVendidos.find((producto) => producto.id === item.productoIdOriginal);
             if (existente) {
                 existente.cantidad += item.cantidad;
-                existente.total += item.precio * item.cantidad;
+                existente.total += item.subtotal;
             } else {
                 productosVendidos.push({
-                    id: item.id,
+                    id: item.productoIdOriginal,
                     nombre: item.nombre,
                     cantidad: item.cantidad,
-                    total: item.precio * item.cantidad,
+                    total: item.subtotal,
                 });
             }
         });
@@ -81,7 +80,7 @@ function ReportesAdmin() {
                     <article className="card resumen-admin h-100 p-4">
                         <h2 className="h4">Total vendido</h2>
                         <p className="fs-2 fw-bold mb-0">${totalVendido.toLocaleString("es-CL")}</p>
-                        <p className="small mt-2 mb-0">Solo se suman pedidos pagados y no cancelados.</p>
+                        <p className="small mt-2 mb-0">Boletas emitidas en el período seleccionado.</p>
                     </article>
                 </div>
                 <div className="col-12 col-lg-4">
@@ -99,7 +98,7 @@ function ReportesAdmin() {
             </div>
 
             <h2 className="h4 mb-3">Productos más vendidos</h2>
-            <p className="texto-general">Incluye pedidos pagados. Los pedidos con pago al recibir se contabilizan al entregarlos.</p>
+            <p className="texto-general">Las ventas y los productos vendidos se calculan desde las boletas, según su fecha de emisión. Los pedidos se filtran por su fecha de registro.</p>
             <div className="table-responsive tabla-admin mb-4">
                 <table className="table align-middle" aria-label="Productos más vendidos">
                     <thead>
@@ -120,7 +119,7 @@ function ReportesAdmin() {
                         {productosVendidos.length === 0 && (
                             <tr>
                                 <td colSpan={3} className="text-center py-4">
-                                    No hay productos de pedidos pagados en este período.
+                                    No hay productos de boletas emitidas en este período.
                                 </td>
                             </tr>
                         )}

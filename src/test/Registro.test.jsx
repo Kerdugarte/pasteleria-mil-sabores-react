@@ -61,14 +61,18 @@ describe("Registro de clientes", () => {
             { target: { value: "1234" } }
         );
 
-        fireEvent.click(
-            screen.getByRole("button", { name: "Registrarme" })
-        );
+        fireEvent.change(screen.getByLabelText("Repetir contraseña"), { target: { value: "diferente" } });
+        fireEvent.click(screen.getByRole("button", { name: "Registrarme" }));
+        expect(screen.getByRole("alert")).toHaveTextContent("Las contraseñas no coinciden.");
+        expect(registrarUsuario).not.toHaveBeenCalled();
+        fireEvent.change(screen.getByLabelText("Repetir contraseña"), { target: { value: "1234" } });
+        fireEvent.click(screen.getByRole("button", { name: "Registrarme" }));
 
         expect(
             await screen.findByText("Cuenta creada correctamente. Ya puedes ingresar.")
         ).toBeInTheDocument();
 
+        expect(screen.getByLabelText("Repetir contraseña")).toHaveValue("");
         expect(registrarUsuario).toHaveBeenCalledWith({
             nombre: "Ana Pérez", email: "ana@gmail.com", password: "1234", fechaNacimiento: "2000-05-15"
         });
